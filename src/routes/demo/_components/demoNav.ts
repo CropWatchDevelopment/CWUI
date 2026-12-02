@@ -6,6 +6,7 @@ import type { CwSideNavItem } from '$lib/index.js';
  * and lines at least 2.5 apart so they don't merge at 20px.
  */
 export const demoIcons = {
+	actionMenu: "M8 2a1.25 1.25 0 110 2.5A1.25 1.25 0 018 2zm0 4.75a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zm0 4.75a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5z",
 	home: "M2.5 6.5 8 2l5.5 4.5V13a1 1 0 01-1 1h-9a1 1 0 01-1-1V6.5zM6.5 14v-4h3v4",
 	website:
 		"M3 3h10a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V4a1 1 0 011-1zM2 6.5h12M4.5 3v3.5M7 3v3.5",
@@ -145,6 +146,7 @@ export const demoNavItems: CwSideNavItem[] = [
 	{ id: 'spinner', label: 'Spinner', icon: demoIcons.spinner, href: '/demo/spinner', group: 'Feedback & Overlays' },
 	{ id: 'offline', label: 'Offline Overlay', icon: demoIcons.offline, href: '/demo/offline', group: 'Feedback & Overlays' },
 	{ id: 'profilemenu', label: 'Profile Menu', icon: demoIcons.profile, href: '/demo/profilemenu', group: 'Feedback & Overlays' },
+	{ id: 'action-menu', label: 'Action Menu', icon: demoIcons.actionMenu, href: '/demo/action-menu', group: 'Feedback & Overlays' },
 	// ── Charts ──
 	{ id: 'linechart', label: 'Line Chart', icon: demoIcons.linechart, href: '/demo/linechart', group: 'Charts' },
 	{ id: 'device-line-chart-section', label: 'Device Chart Section', icon: demoIcons.deviceChart, href: '/demo/linechart#device-line-chart-section', group: 'Charts' },

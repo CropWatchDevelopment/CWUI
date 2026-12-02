@@ -224,7 +224,7 @@
 		density?: "default" | "compact";
 		/**
 		 * Default alignment for columns without `align` (numeric columns default to right).
-		 * Default: "center" (kept for backwards compatibility).
+		 * Default: "left" — text reads from one edge; the row actions column is always right.
 		 */
 		columnAlign?: "left" | "center" | "right";
 		/** When true, incrementally loads pages while only rendering the visible row window. */
@@ -272,7 +272,7 @@
 		fillParent = false,
 		maxHeight,
 		density = "default",
-		columnAlign = "center",
+		columnAlign = "left",
 		virtualScroll = false,
 		virtualScrollHeight = "28rem",
 		virtualRowHeight = 52,
@@ -1997,7 +1997,9 @@
 		align-items: center;
 		justify-content: center;
 		gap: var(--cw-space-1);
-		width: 100%;
+		/* Wider than the cell by its own padding, so the label lines up with the
+		   cell text below whichever way the column is aligned. */
+		width: calc(100% + var(--cw-space-2) * 2);
 		min-height: var(--cw-hit-target-min);
 		padding: var(--cw-space-1) var(--cw-space-2);
 		margin: calc(var(--cw-space-1) * -1) calc(var(--cw-space-2) * -1);
@@ -2175,13 +2177,13 @@
 		padding: var(--cw-space-2) var(--cw-datatable-cell-px);
 		background-color: var(--cw-header-bg);
 		border-bottom: 1px solid var(--cw-border-default);
-		text-align: center;
+		text-align: left;
 	}
 
 	.cw-data-table__group-heading {
 		display: flex;
 		align-items: center;
-		justify-content: center;
+		justify-content: flex-start;
 		width: 100%;
 		gap: var(--cw-space-3);
 		flex-wrap: wrap;

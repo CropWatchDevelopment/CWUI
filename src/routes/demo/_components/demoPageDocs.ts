@@ -2180,6 +2180,40 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			}
 		]
 	},
+	'/demo/action-menu': {
+		summary:
+			'CwActionMenu is a ⋮ button with a short list of actions behind it. Put rare or destructive row actions there (delete, archive) so they take a deliberate second click, and keep frequent ones as visible buttons.',
+		steps: [
+			{
+				title: 'Model actions as plain data',
+				description:
+					'Pass `items`: each has an `id`, a `label` and an `onSelect` callback. Mark destructive ones `tone: \'danger\'`.'
+			},
+			{
+				title: 'Open a confirmation from `onSelect`',
+				description:
+					'The menu closes and puts focus back on the ⋮ button before `onSelect` runs, so a dialog it opens returns focus there.'
+			},
+			{
+				title: 'Give each row its own id',
+				description:
+					'`id` goes on the ⋮ button and prefixes the list and item ids, which keeps tests and automation stable.'
+			}
+		],
+		apiRows: [
+			{ name: 'items', type: 'CwActionMenuItem[]', description: 'The actions, top to bottom.', required: true },
+			{ name: 'id', type: 'string', description: 'Native id of the ⋮ button. The list is `${id}-menu`, items `${id}-${item.id}`.' },
+			{ name: 'variant', type: 'CwButtonVariant', description: 'Look of the ⋮ button.', defaultValue: "'secondary'" },
+			{ name: 'size', type: "'sm' | 'md' | 'lg'", description: 'Size of the ⋮ button.', defaultValue: "'sm'" },
+			{ name: 'disabled', type: 'boolean', description: 'Disables the ⋮ button.', defaultValue: 'false' },
+			{ name: 'locale', type: 'string', description: 'Picks the built-in text (English or Japanese).' },
+			{ name: 'labels.trigger', type: 'string', description: 'Accessible name of the ⋮ button.', defaultValue: "'More actions'" },
+			{ name: 'item.icon', type: 'string', description: 'URL of a one-colour SVG, painted in the item\'s text colour.' },
+			{ name: 'item.tone', type: "'default' | 'danger'", description: 'Danger paints the item red.', defaultValue: "'default'" },
+			{ name: 'item.disabled', type: 'boolean', description: 'Shows the item but skips it.' }
+		],
+		examples: []
+	},
 	'/demo/profilemenu': {
 		summary:
 			'CwProfileMenu combines a user trigger, optional avatar, and action menu. The menu stays simple: you pass the items and react to whichever item the user picks.',
@@ -4686,8 +4720,8 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				name: "columnAlign",
 				type: "'left' | 'center' | 'right'",
-				description: "Default alignment for every column.",
-				defaultValue: "'center'"
+				description: "Default alignment for columns without their own `align` (numeric columns default to right). The row actions column is always right-aligned.",
+				defaultValue: "'left'"
 			},
 			{
 				name: "column.numeric",

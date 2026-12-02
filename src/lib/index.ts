@@ -49,6 +49,7 @@ export { default as CwSegmentedControl } from './components/CwSegmentedControl.s
 export { default as CwCalendar } from './components/CwCalendar.svelte';
 export { default as CwCalendarScroll } from './components/CwCalendarScroll.svelte';
 export { default as CwCopy } from './components/CwCopy.svelte';
+export { default as CwActionMenu } from './components/CwActionMenu.svelte';
 export { default as CwHelp } from './components/CwHelp.svelte';
 export { default as CwRuleCondition } from './components/CwRuleCondition.svelte';
 export { default as CwAlertLevels } from './components/CwAlertLevels.svelte';
@@ -305,6 +306,7 @@ export type { CwHeatmapLabels } from './components/CwHeatmap.svelte';
 export type { CwCalendarScrollLabels } from './components/CwCalendarScroll.svelte';
 export type { CwDateTimeRangePickerLabels } from './components/CwDateTimeRangePicker.svelte';
 export type { CwCopyLabels } from './components/CwCopy.svelte';
+export type { CwActionMenuItem, CwActionMenuLabels } from './components/CwActionMenu.svelte';
 export type { CwHelpLabels } from './components/CwHelp.svelte';
 export type { CwSpinnerSize } from './components/CwSpinner.svelte';
 export type { CwTooltipPosition } from './components/CwTooltip.svelte';
