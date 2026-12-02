@@ -1,7 +1,120 @@
 <script lang="ts">
-	import { CwAlertPointsEditor, CwCard } from '$lib/index.js';
+	import {
+		areAlertLevelsValid,
+		CwAlertLevels,
+		CwAlertPointsEditor,
+		CwButton,
+		CwCard,
+		CwDropdown,
+		CwRuleCondition,
+		isRuleConditionValid
+	} from '$lib/index.js';
 	import type { CwAlertPointsValue } from '$lib/index.js';
 	import DemoCodeExample from '../_components/DemoCodeExample.svelte';
+
+	/* ── How CropWatch sets alert points ─────────────────────────────
+	   The rule form: one CwRuleCondition per reading, joined by AND.
+	   The report form: one CwAlertLevels. Both bind CwAlertPointsValue. */
+
+	const resetGuide = 'https://kb.cropwatch.io/en/software/setting-up-alert-rules#trigger-and-reset';
+
+	const readings = [
+		{ label: 'Temperature (°C)', value: 'temperature_c', unit: '' },
+		{ label: 'Humidity (%)', value: 'humidity', unit: '%' },
+		{ label: 'CO₂ (ppm)', value: 'co2', unit: 'ppm' },
+		{ label: 'Soil moisture (%)', value: 'moisture', unit: '%' }
+	];
+
+	interface RuleCondition {
+		id: number;
+		reading: string;
+		value: CwAlertPointsValue;
+	}
+
+	const limit = (id: string, condition: 'lessThan' | 'greaterThan' | '', value = '', reset = '') => ({
+		id,
+		name: '',
+		color: '#3987e5',
+		condition: condition || 'lessThan',
+		value,
+		min: '',
+		max: '',
+		reset
+	});
+
+	let nextConditionId = 3;
+	let conditions = $state<RuleCondition[]>([
+		{
+			id: 1,
+			reading: 'temperature_c',
+			value: { unit: 'C', center: '0', points: [limit('limit-1', 'greaterThan', '30', '28')] }
+		},
+		{
+			id: 2,
+			reading: 'humidity',
+			value: { unit: 'C', center: '0', points: [limit('limit-2', 'lessThan', '40', '45')] }
+		}
+	]);
+
+	const canSaveRule = $derived(conditions.every((condition) => isRuleConditionValid(condition.value)));
+
+	function addCondition() {
+		const used = new Set(conditions.map((condition) => condition.reading));
+		const reading = readings.find((option) => !used.has(option.value)) ?? readings[0];
+		const id = nextConditionId++;
+		conditions.push({
+			id,
+			reading: reading.value,
+			value: { unit: 'C', center: '0', points: [limit(`limit-${id}`, '')] }
+		});
+	}
+
+	let reportLevels = $state<CwAlertPointsValue>({
+		unit: 'C',
+		center: '0',
+		points: [
+			{ id: '1', name: 'Too cold', color: '#3987E5', condition: 'lessThan', value: '5', min: '', max: '' },
+			{ id: '2', name: 'Ideal', color: '#199E70', condition: 'range', value: '', min: '18', max: '26' },
+			{ id: '3', name: 'Too hot', color: '#DA5E2D', condition: 'greaterThan', value: '30', min: '', max: '' }
+		]
+	});
+
+	const ruleFormExample = `<script lang="ts">
+\timport { CwDropdown, CwRuleCondition, isRuleConditionValid } from '@cropwatchdevelopment/cwui';
+
+\t// One condition per reading. All of them must be true at the same moment (AND);
+\t// two limits on one reading (too cold or too hot) live in one condition.
+\tlet conditions = $state([
+\t\t{ reading: 'temperature_c', value: { unit: 'C', center: '0', points: [/* limit */] } }
+\t]);
+\tconst canSave = $derived(conditions.every((c) => isRuleConditionValid(c.value)));
+<\/script>
+
+{#each conditions as condition, index}
+\t{#if index > 0}<span class="and">AND</span>{/if}
+\t<CwRuleCondition
+\t\tbind:value={condition.value}
+\t\treadingName="Temperature"
+\t\ttemperature={condition.reading === 'temperature_c'}
+\t\thelpHref="https://kb.cropwatch.io/en/software/setting-up-alert-rules#trigger-and-reset"
+\t>
+\t\t{#snippet reading()}
+\t\t\t<CwDropdown label="Reading" options={readings} bind:value={condition.reading} required />
+\t\t{/snippet}
+\t</CwRuleCondition>
+{/each}`;
+
+	const reportFormExample = `<script lang="ts">
+\timport { areAlertLevelsValid, CwAlertLevels } from '@cropwatchdevelopment/cwui';
+
+\tlet levels = $state({ unit: 'C', center: '0', points: [] });
+<\/script>
+
+<CwCard title="Alerts" elevated>
+\t<p>Add alert conditions if this report should focus on specific changes.</p>
+\t<CwAlertLevels bind:value={levels} />
+</CwCard>
+<button disabled={!areAlertLevelsValid(levels.points)}>Save</button>`;
 
 	interface NormalizedAlertPoint {
 		id: string;
@@ -253,7 +366,108 @@ ${SCRIPT_CLOSE}
 <CwAlertPointsEditor bind:value={alertPoints} text={alertPointsText} />`;
 </script>
 
-<h2>CwAlertPointsEditor</h2>
+<h2>Alert points</h2>
+<p class="demo-desc">
+	How CropWatch sets alert points. A rule alerts on a reading with <code>CwRuleCondition</code>, one
+	per reading. A report marks readings with <code>CwAlertLevels</code>. Both bind the same
+	<code>CwAlertPointsValue</code>, so saved rules and reports keep loading. Each control has its own page
+	with every option: <a href="/demo/rule-condition">Rule Condition</a> and
+	<a href="/demo/alert-levels">Alert Levels</a>.
+</p>
+
+<section class="demo-section">
+	<h3 class="demo-subhead">Rules: when should it alert?</h3>
+	<p class="demo-desc">
+		As on the CropWatch rule form: a condition per reading, joined by <strong>AND</strong>. Two limits
+		on one reading (too cold <em>or</em> too hot) go in one condition with
+		<em>Add a second limit</em>.
+	</p>
+	<CwCard title="3. When should it alert?" subtitle="Choose a reading and the value that should set off the alert.">
+		<div class="ap-stack">
+			{#each conditions as condition, index (condition.id)}
+				{@const chosen = readings.find((option) => option.value === condition.reading) ?? readings[0]}
+				{#if index > 0}
+					<div class="ap-and">
+						<span class="ap-and__pill">AND</span>
+						<span>This condition must be true at the same moment</span>
+					</div>
+				{/if}
+				<div class="ap-condition">
+					<div class="ap-condition__header">
+						<span>Condition {index + 1}</span>
+						{#if conditions.length > 1}
+							<CwButton variant="ghost" size="sm" onclick={() => conditions.splice(index, 1)}>Remove</CwButton>
+						{/if}
+					</div>
+					<CwRuleCondition
+						id="ap-rule-{condition.id}"
+						bind:value={condition.value}
+						readingName={chosen.label.replace(/\s*\(.*\)$/, '')}
+						temperature={chosen.value === 'temperature_c'}
+						unit={chosen.unit}
+						helpHref={resetGuide}
+					>
+						{#snippet reading()}
+							<CwDropdown
+								id="ap-rule-{condition.id}-reading"
+								label="Reading"
+								options={readings}
+								value={condition.reading}
+								onchange={(next) => {
+									condition.reading = next;
+									condition.value = {
+										unit: 'C',
+										center: '0',
+										points: [limit(`limit-${condition.id}`, '')]
+									};
+								}}
+								required
+							/>
+						{/snippet}
+					</CwRuleCondition>
+				</div>
+			{/each}
+			<div>
+				<CwButton variant="secondary" onclick={addCondition}>
+					<svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+						<path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+					</svg>
+					Add a condition on another reading
+				</CwButton>
+			</div>
+			<p class="ap-hint">With more than one condition, all of them must be true at the same moment.</p>
+		</div>
+	</CwCard>
+	<div class="demo-output">
+		<h3>Can be saved: {canSaveRule ? 'yes' : 'no'} (<code>isRuleConditionValid</code> on every condition)</h3>
+	</div>
+	<DemoCodeExample code={ruleFormExample} title="Rule form example" />
+</section>
+
+<section class="demo-section">
+	<h3 class="demo-subhead">Reports: alert levels</h3>
+	<p class="demo-desc">
+		As on the CropWatch report form: named, coloured levels that mark readings in the report.
+	</p>
+	<CwCard title="Alerts" elevated>
+		<div class="ap-stack">
+			<p class="ap-copy">Add alert conditions if this report should focus on specific changes.</p>
+			<CwAlertLevels id="ap-report-levels" bind:value={reportLevels} />
+		</div>
+	</CwCard>
+	<div class="demo-output">
+		<h3>Can be saved: {areAlertLevelsValid(reportLevels.points) ? 'yes' : 'no'} (<code>areAlertLevelsValid</code>)</h3>
+	</div>
+	<DemoCodeExample code={reportFormExample} title="Report form example" />
+</section>
+
+<section class="demo-section ap-legacy">
+	<h3 class="demo-subhead">Legacy: <code>CwAlertPointsEditor</code></h3>
+	<p class="ap-legacy__notice">
+		CropWatch no longer uses this editor: rules moved to <code>CwRuleCondition</code> and reports to
+		<code>CwAlertLevels</code> in cwui 0.1.121. It is still exported so older code keeps working, and binds the
+		same value, but new code should use the two controls above.
+	</p>
 <p class="demo-desc">
 	Interactive number-line builder for alert points, thresholds, and ranges. The unit switch is visual-only, while the bound value and normalized output stay in Celsius.
 </p>
@@ -263,6 +477,7 @@ ${SCRIPT_CLOSE}
 <p class="demo-desc">
 	Each non-range rule also exposes an optional <code>reset</code> field for hysteresis. The preview draws that reset as the opposite side of the rule: <code>&gt;</code> resets with <code>&lt;</code>, <code>&gt;=</code> resets with <code>&lt;=</code>, and <code>=</code> resets anywhere that is not the trigger value.
 </p>
+</section>
 
 <section class="demo-section">
 	<h3 class="demo-subhead">Editor with <code>reset</code> on every point</h3>
@@ -353,6 +568,83 @@ ${SCRIPT_CLOSE}
 </section>
 
 <style>
+	.ap-stack {
+		display: grid;
+		gap: var(--cw-space-4);
+	}
+
+	/* The CropWatch rule form's condition panel and AND joint. */
+	.ap-condition {
+		display: grid;
+		gap: var(--cw-space-4);
+		padding: var(--cw-space-5);
+		border: 1px solid var(--cw-border-muted);
+		border-radius: var(--cw-card-radius);
+		background: var(--cw-bg-surface-elevated);
+	}
+
+	.ap-condition__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--cw-space-3);
+		min-height: var(--cw-control-h-sm);
+		font-size: var(--cw-text-xs);
+		font-weight: var(--cw-font-semibold);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--cw-text-muted);
+	}
+
+	.ap-and {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--cw-space-2) var(--cw-space-3);
+		padding: 0 var(--cw-space-5);
+		font-size: var(--cw-text-xs);
+		color: var(--cw-text-muted);
+	}
+
+	.ap-and__pill {
+		display: inline-flex;
+		align-items: center;
+		height: 1.5rem;
+		padding: 0 0.625rem;
+		font-size: 0.6875rem;
+		font-weight: var(--cw-font-bold);
+		letter-spacing: 0.08em;
+		color: var(--cw-text-inverse);
+		background: var(--cw-accent);
+		border-radius: var(--cw-radius-full);
+	}
+
+	.ap-hint {
+		margin: 0;
+		font-size: var(--cw-text-xs);
+		color: var(--cw-text-muted);
+	}
+
+	.ap-copy {
+		margin: 0;
+		color: var(--cw-text-secondary);
+	}
+
+	.ap-legacy {
+		padding-top: var(--cw-space-6);
+		border-top: 1px solid var(--cw-border-muted);
+	}
+
+	.ap-legacy__notice {
+		margin: 0 0 var(--cw-space-4);
+		padding: var(--cw-space-3) var(--cw-space-4);
+		border: 1px solid var(--cw-tone-warning-border);
+		border-radius: var(--cw-radius-md);
+		background: var(--cw-tone-warning-bg);
+		color: var(--cw-text-primary);
+		font-size: var(--cw-text-sm);
+	}
+
 	.demo-subhead {
 		margin: 0 0 var(--cw-space-2);
 		font-size: var(--cw-text-base);

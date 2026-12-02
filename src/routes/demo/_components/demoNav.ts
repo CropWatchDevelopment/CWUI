@@ -73,6 +73,8 @@ export const demoIcons = {
 		"M3 2.5h10a1 1 0 011 1V10a1 1 0 01-1 1H9.75L8 13l-1.75-2H3a1 1 0 01-1-1V3.5a1 1 0 011-1zM5 5.5h6M5 8h4",
 	copy: "M7 6h6a1 1 0 011 1v6a1 1 0 01-1 1H7a1 1 0 01-1-1V7a1 1 0 011-1zM3 10a1 1 0 01-1-1V3a1 1 0 011-1h6a1 1 0 011 1",
 	help: "M8 14A6 6 0 108 2a6 6 0 000 12zM6.25 6.4a1.75 1.75 0 113 1.2c-.6.55-1.25.9-1.25 1.65M8 11.4v.1",
+	notice: "M3 3h10a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V4a1 1 0 011-1zM5.25 7v3.5M5.25 5.25v.01M7.75 6.25h4M7.75 9.25h3",
+	segmented: "M2.5 5h11a1 1 0 011 1v4a1 1 0 01-1 1h-11a1 1 0 01-1-1V6a1 1 0 011-1zM8 5v6M3.75 8h2.5",
 	expand: "M3 3h10a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V4a1 1 0 011-1zm1 3h8M6 9l2 2 2-2",
 	heatmap:
 		"M2.5 3.5a1 1 0 112 0 1 1 0 01-2 0zM8 3.5h.01M12.5 3.5h.01M2.5 8a1 1 0 112 0 1 1 0 01-2 0zM7 8a1 1 0 112 0 1 1 0 01-2 0zM12.5 8h.01M3.5 12.5h.01M7 12.5a1 1 0 112 0 1 1 0 01-2 0zM11.5 12.5a1 1 0 112 0 1 1 0 01-2 0z",
@@ -117,6 +119,7 @@ export const demoNavItems: CwSideNavItem[] = [
 	{ id: 'checkbox', label: 'Checkbox', icon: demoIcons.checkbox, href: '/demo/checkbox', group: 'Form Controls' },
 	{ id: 'radio', label: 'Radio', icon: demoIcons.radio, href: '/demo/radio', group: 'Form Controls' },
 	{ id: 'switch', label: 'Switch', icon: demoIcons.switch, href: '/demo/switch', group: 'Form Controls' },
+	{ id: 'segmented-control', label: 'Segmented Control', icon: demoIcons.segmented, href: '/demo/segmented-control', group: 'Form Controls' },
 	{ id: 'datepicker', label: 'Date Picker', icon: demoIcons.datePicker, href: '/demo/datepicker', group: 'Form Controls' },
 	{ id: 'time', label: 'Time Picker', icon: demoIcons.clock, href: '/demo/time', group: 'Form Controls' },
 	{ id: 'calendar', label: 'Calendar', icon: demoIcons.calendar, href: '/demo/calendar', group: 'Form Controls' },
@@ -137,6 +140,7 @@ export const demoNavItems: CwSideNavItem[] = [
 	// ── Feedback & Overlays ──
 	{ id: 'dialog', label: 'Dialog', icon: demoIcons.dialog, href: '/demo/dialog', group: 'Feedback & Overlays' },
 	{ id: 'toast', label: 'Toast', icon: demoIcons.toast, href: '/demo/toast', group: 'Feedback & Overlays' },
+	{ id: 'notice', label: 'Notice', icon: demoIcons.notice, href: '/demo/notice', group: 'Feedback & Overlays' },
 	{ id: 'tooltip', label: 'Tooltip', icon: demoIcons.tooltip, href: '/demo/tooltip', group: 'Feedback & Overlays' },
 	{ id: 'spinner', label: 'Spinner', icon: demoIcons.spinner, href: '/demo/spinner', group: 'Feedback & Overlays' },
 	{ id: 'offline', label: 'Offline Overlay', icon: demoIcons.offline, href: '/demo/offline', group: 'Feedback & Overlays' },

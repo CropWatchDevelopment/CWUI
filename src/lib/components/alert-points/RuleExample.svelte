@@ -1,60 +1,92 @@
 <script lang="ts">
 	/**
-	 * The picture CwRuleCondition draws for one limit: an example reading over
-	 * time with the alert line, the reset line and the four moments that
-	 * matter. Internal; it gets its text already filled in.
+	 * The example CwRuleCondition shows under one limit: sample readings drawn
+	 * by CwLineChart with the alert line, the shaded alert zone, the reset line
+	 * and the four moments that matter, explained under the chart. Internal; it
+	 * gets its text already filled in.
 	 */
-	import { ruleExampleGeometry } from '../cwRuleCondition.js';
+	import type { CwLineChartAlertSeverity } from '../../types/index.js';
+	import CwLineChart from '../CwLineChart.svelte';
+	import { ruleExampleReadings } from '../cwRuleCondition.js';
 
 	interface Props {
+		/** Which side of the alert value alerts. */
 		direction: 'below' | 'above';
+		/** The alert and reset values, in the unit shown. */
+		alert: number;
+		reset: number;
+		/** The reading's name ("Temperature") and unit ("°C", "%"). */
+		readingName: string;
+		unit: string;
+		locale?: string;
 		title: string;
 		note: string;
-		/** Names of the two lines ("Alert value", "Reset value") and their values ("5 °C"). */
+		/** Names of the two lines ("Alert value", "Reset value"). */
 		alertLine: string;
-		alertValue: string;
 		resetLine: string;
-		resetValue: string;
+		/** Text inside the shaded alert zone. */
 		zone: string;
-		time: string;
 		/** What the chart shows, for screen readers. */
 		aria: string;
+		/** Tooltip heading of the alert markers ("Alert sent"). */
+		alertSent: string;
+		/** Screen-reader summary and keyboard hint of the chart. */
+		summary: string;
+		keyboardHint: string;
 		/** The four numbered steps under the chart. */
 		steps: { title: string; text: string }[];
 	}
 
 	let {
 		direction,
+		alert,
+		reset,
+		readingName,
+		unit,
+		locale,
 		title,
 		note,
 		alertLine,
-		alertValue,
 		resetLine,
-		resetValue,
 		zone,
-		time,
 		aria,
+		alertSent,
+		summary,
+		keyboardHint,
 		steps
 	}: Props = $props();
 
-	const HEIGHT = 210;
-	/** Room above the plot, so a marker on the top edge is not cut. */
-	const TOP = 20;
-	const PLOT = 180;
-	/** From this width the two lines are named at their right end; below it, in a legend. */
-	const WIDE = 560;
-	const GUTTER = 168;
-	/** Step 1 and 4 alert, step 3 resets, step 2 changes nothing. */
+	/** Step 1 and 4 alert, step 2 changes nothing, step 3 resets. */
 	const STEP_KINDS = ['alert', 'quiet', 'reset', 'alert'] as const;
+	const SEVERITY: Record<(typeof STEP_KINDS)[number], CwLineChartAlertSeverity> = {
+		alert: 'critical',
+		quiet: 'neutral',
+		reset: 'info'
+	};
 
-	let measured = $state(0);
-	// Until the browser has measured it (and on the server) the chart is drawn wide.
-	const width = $derived(measured || 760);
-	const wide = $derived(width >= WIDE);
-	const plotWidth = $derived(Math.max(120, width - (wide ? GUTTER : 0)));
-	const radius = $derived(wide ? 12 : 10);
-	const geometry = $derived(ruleExampleGeometry(direction, plotWidth, PLOT));
-	const labelX = $derived(plotWidth + 12);
+	// Sample readings from 6:00 today, so the tooltip shows today's date.
+	const example = $derived(ruleExampleReadings(alert, reset, new Date(new Date().setHours(6, 0, 0, 0))));
+	const thresholds = $derived([
+		{
+			id: 'alert',
+			name: alertLine,
+			value: alert,
+			color: 'var(--cw-rule-alert, var(--cw-status-alarm))',
+			zone: direction,
+			zoneLabel: zone
+		},
+		{ id: 'reset', name: resetLine, value: reset, color: 'var(--cw-rule-reset, var(--cw-info-500))' }
+	]);
+	const markers = $derived(
+		example.steps.map((step, index) => ({
+			id: `step-${index + 1}`,
+			timestamp: step.timestamp,
+			value: step.value,
+			label: String(index + 1),
+			severity: SEVERITY[STEP_KINDS[index]],
+			message: steps[index]?.title ?? ''
+		}))
+	);
 </script>
 
 <figure class="cw-rule-example">
@@ -63,94 +95,20 @@
 		<span class="cw-rule-example__note">{note}</span>
 	</figcaption>
 
-	{#if !wide}
-		<div class="cw-rule-example__legend" aria-hidden="true">
-			<span class="cw-rule-example__legend-item">
-				<span class="cw-rule-example__swatch cw-rule-example__swatch--alert"></span>
-				<strong>{alertLine}</strong>
-				{alertValue}
-			</span>
-			<span class="cw-rule-example__legend-item">
-				<span class="cw-rule-example__swatch cw-rule-example__swatch--reset"></span>
-				<strong>{resetLine}</strong>
-				{resetValue}
-			</span>
-		</div>
-	{/if}
-
-	<div class="cw-rule-example__chart" bind:clientWidth={measured}>
-		<svg role="img" aria-label={aria} viewBox="0 0 {width} {HEIGHT}" width="100%" height={HEIGHT}>
-			<g transform="translate(0 {TOP})">
-				<rect
-					class="cw-rule-example__zone"
-					x="0"
-					y={geometry.zone.y}
-					width={plotWidth}
-					height={geometry.zone.height}
-				/>
-				<line class="cw-rule-example__axis" x1="0" y1={PLOT} x2={plotWidth} y2={PLOT} />
-				<line
-					class="cw-rule-example__line cw-rule-example__line--alert"
-					x1="0"
-					y1={geometry.alertY}
-					x2={plotWidth}
-					y2={geometry.alertY}
-				/>
-				<line
-					class="cw-rule-example__line cw-rule-example__line--reset"
-					x1="0"
-					y1={geometry.resetY}
-					x2={plotWidth}
-					y2={geometry.resetY}
-				/>
-				<polyline class="cw-rule-example__reading" points={geometry.polyline} />
-				<text class="cw-rule-example__zone-label" x="8" y={direction === 'below' ? PLOT - 10 : 16}>
-					{zone}
-				</text>
-
-				{#each geometry.steps as step, index (index)}
-					<circle
-						class="cw-rule-example__marker cw-rule-example__marker--{STEP_KINDS[index]}"
-						cx={step.x}
-						cy={step.y}
-						r={radius}
-					/>
-					<text
-						class="cw-rule-example__digit cw-rule-example__digit--{STEP_KINDS[index]}"
-						x={step.x}
-						y={step.y + 4}
-					>
-						{index + 1}
-					</text>
-				{/each}
-
-				{#if wide}
-					<line
-						class="cw-rule-example__line cw-rule-example__line--reset"
-						x1={labelX}
-						y1={geometry.resetY}
-						x2={labelX + 18}
-						y2={geometry.resetY}
-					/>
-					<text class="cw-rule-example__label" x={labelX + 26} y={geometry.resetY + 4}>
-						<tspan class="cw-rule-example__label-name">{resetLine}</tspan>
-						<tspan dx="4">{resetValue}</tspan>
-					</text>
-					<line
-						class="cw-rule-example__line cw-rule-example__line--alert"
-						x1={labelX}
-						y1={geometry.alertY}
-						x2={labelX + 18}
-						y2={geometry.alertY}
-					/>
-					<text class="cw-rule-example__label" x={labelX + 26} y={geometry.alertY + 4}>
-						<tspan class="cw-rule-example__label-name">{alertLine}</tspan>
-						<tspan dx="4">{alertValue}</tspan>
-					</text>
-					<text class="cw-rule-example__time" x={labelX} y={PLOT + 4}>{time} →</text>
-				{/if}
-			</g>
-		</svg>
+	<div class="cw-rule-example__chart">
+		<CwLineChart
+			data={example.readings}
+			{thresholds}
+			alertPoints={markers}
+			primaryLabel={readingName}
+			primaryColor="var(--cw-text-secondary)"
+			primaryUnit={unit}
+			height={260}
+			decimals={2}
+			{locale}
+			ariaLabel={aria}
+			labels={{ criticalAlert: alertSent, seriesSummary: summary, keyboardHint }}
+		/>
 	</div>
 
 	<ol class="cw-rule-example__steps">
@@ -173,9 +131,6 @@
 
 <style>
 	.cw-rule-example {
-		/* Checked as a pair for colour-blind separation and contrast on both themes. */
-		--_alert: var(--cw-rule-alert, var(--cw-status-alarm));
-		--_reset: var(--cw-rule-reset, var(--cw-info-500));
 		--_surface: var(--cw-chart-card-bg, var(--cw-bg-surface));
 		container-type: inline-size;
 		display: flex;
@@ -207,128 +162,9 @@
 		color: var(--cw-text-muted);
 	}
 
-	.cw-rule-example__legend {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--cw-space-1) var(--cw-space-4);
-		font-size: var(--cw-text-xs);
-		color: var(--cw-text-secondary);
-	}
-
-	.cw-rule-example__legend-item {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-	}
-
-	.cw-rule-example__legend-item strong {
-		font-weight: var(--cw-font-semibold);
-		color: var(--cw-text-primary);
-	}
-
-	.cw-rule-example__swatch {
-		width: 1rem;
-		height: 2px;
-	}
-
-	.cw-rule-example__swatch--alert {
-		background-color: var(--_alert);
-	}
-
-	.cw-rule-example__swatch--reset {
-		background-color: var(--_reset);
-	}
-
+	/* The chart sits on the example's own card. */
 	.cw-rule-example__chart {
 		min-width: 0;
-	}
-
-	.cw-rule-example__chart svg {
-		display: block;
-		font-family: var(--cw-font-family);
-	}
-
-	.cw-rule-example__zone {
-		fill: var(--_alert);
-		fill-opacity: 0.13;
-	}
-
-	.cw-rule-example__axis {
-		stroke: var(--cw-border-muted);
-		stroke-width: 1;
-	}
-
-	.cw-rule-example__line {
-		stroke-width: 2;
-	}
-
-	.cw-rule-example__line--alert {
-		stroke: var(--_alert);
-	}
-
-	.cw-rule-example__line--reset {
-		stroke: var(--_reset);
-	}
-
-	.cw-rule-example__reading {
-		fill: none;
-		stroke: var(--cw-text-secondary);
-		stroke-width: 2;
-		stroke-linejoin: round;
-		stroke-linecap: round;
-	}
-
-	.cw-rule-example__zone-label,
-	.cw-rule-example__label,
-	.cw-rule-example__time {
-		font-size: 12px;
-		fill: var(--cw-text-secondary);
-	}
-
-	.cw-rule-example__time {
-		fill: var(--cw-text-muted);
-	}
-
-	.cw-rule-example__label-name {
-		font-weight: var(--cw-font-semibold);
-		fill: var(--cw-text-primary);
-	}
-
-	/* A ring in the surface colour keeps a marker apart from the line under it. */
-	.cw-rule-example__marker {
-		stroke: var(--_surface);
-		stroke-width: 2;
-	}
-
-	.cw-rule-example__marker--alert {
-		fill: var(--_alert);
-	}
-
-	.cw-rule-example__marker--reset {
-		fill: var(--_reset);
-	}
-
-	.cw-rule-example__marker--quiet {
-		fill: var(--_surface);
-		stroke: var(--cw-text-secondary);
-	}
-
-	.cw-rule-example__digit {
-		font-size: 12px;
-		font-weight: var(--cw-font-bold);
-		text-anchor: middle;
-	}
-
-	.cw-rule-example__digit--alert {
-		fill: #ffffff;
-	}
-
-	.cw-rule-example__digit--reset {
-		fill: #07111d;
-	}
-
-	.cw-rule-example__digit--quiet {
-		fill: var(--cw-text-primary);
 	}
 
 	.cw-rule-example__steps {
@@ -366,14 +202,15 @@
 		border-radius: var(--cw-radius-full);
 	}
 
+	/* The same colours as the chart's markers (CwLineChart critical, info, neutral). */
 	.cw-rule-example__badge--alert {
-		color: #ffffff;
-		background-color: var(--_alert);
+		color: var(--cw-tone-danger-solid-text);
+		background-color: var(--cw-tone-danger-solid-bg);
 	}
 
 	.cw-rule-example__badge--reset {
-		color: #07111d;
-		background-color: var(--_reset);
+		color: var(--cw-tone-info-solid-text);
+		background-color: var(--cw-tone-info-solid-bg);
 	}
 
 	.cw-rule-example__badge--quiet {

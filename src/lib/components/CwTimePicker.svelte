@@ -10,10 +10,18 @@
 		normalizeMinuteStep,
 		sanitizeTimeValue
 	} from './cwTimePickerUtils.js';
+	import CwFieldStatusBar from './CwFieldStatusBar.svelte';
+	import {
+		CW_FIELD_STATUS_LABELS,
+		cwDescribedBy,
+		cwFieldStatus,
+		type CwFieldStatusLabels,
+		type CwFieldStatusProps
+	} from './cwFieldStatus.js';
 
 	type Segment = 'hours' | 'minutes';
 
-	const DEFAULT_LABELS: CwTimePickerLabels = {
+	const DEFAULT_LABELS: CwTimePickerLabels & CwFieldStatusLabels = {
 		clock24: '24-hour clock',
 		group: 'Time',
 		hour: 'Hour',
@@ -24,16 +32,16 @@
 		increaseHour: 'Increase hour',
 		decreaseMinute: 'Decrease minute',
 		increaseMinute: 'Increase minute',
-		display12: '12-hour time'
+		display12: '12-hour time',
+		...CW_FIELD_STATUS_LABELS
 	};
 
-	interface Props {
+	interface Props extends CwFieldStatusProps {
 		value?: CwTimeValue;
 		name?: string;
 		required?: boolean;
 		disabled?: boolean;
 		label?: string;
-		error?: string;
 		minuteStep?: number;
 		/**
 		 * Show the 12-hour (AM/PM) readout under the fields.
@@ -42,7 +50,7 @@
 		twelveHourDisplay?: boolean | 'auto';
 		/** BCP 47 locale for the 12-hour readout and `'auto'` detection. */
 		locale?: string;
-		labels?: Partial<CwTimePickerLabels>;
+		labels?: Partial<CwTimePickerLabels & CwFieldStatusLabels>;
 		onchange?: (value: CwTimeValue) => void;
 		class?: string;
 	}
@@ -54,6 +62,8 @@
 		disabled = false,
 		label,
 		error,
+		valid,
+		info,
 		minuteStep = 1,
 		twelveHourDisplay = 'auto',
 		locale,
@@ -88,11 +98,9 @@
 	const showTwelveHour = $derived(
 		twelveHourDisplay === 'auto' ? localeUses12Hour : twelveHourDisplay
 	);
-	const describedBy = $derived(
-		[showTwelveHour ? `${uid}-display` : null, error ? `${uid}-error` : null]
-			.filter(Boolean)
-			.join(' ') || undefined
-	);
+	const status = $derived(cwFieldStatus({ error, valid, info }, labels));
+	const statusId = `${uid}-status`;
+	const describedBy = $derived(cwDescribedBy(showTwelveHour && `${uid}-display`, status && statusId));
 
 	let selectedTime = $state<CwTimeValue>({ hours: 0, minutes: 0 });
 	let hoursText = $state('');
@@ -203,7 +211,8 @@
 <div
 	class="cw-time-picker {className}"
 	class:cw-time-picker--disabled={disabled}
-	class:cw-time-picker--error={!!error}
+	class:cw-time-picker--error={status?.tone === 'danger'}
+	class:cw-time-picker--valid={status?.tone === 'success'}
 >
 	{#if label}
 		<div class="cw-time-picker__label-row">
@@ -332,6 +341,7 @@
 				</button>
 			</div>
 		</div>
+		<CwFieldStatusBar {status} id={statusId} />
 	</div>
 
 	{#if showTwelveHour}
@@ -341,9 +351,6 @@
 		</div>
 	{/if}
 
-	{#if error}
-		<p id="{uid}-error" class="cw-time-picker__error">{error}</p>
-	{/if}
 </div>
 
 <style>
@@ -363,8 +370,7 @@
 
 	.cw-time-picker__meta,
 	.cw-time-picker__segment-label,
-	.cw-time-picker__display-label,
-	.cw-time-picker__error {
+	.cw-time-picker__display-label {
 		font-size: var(--cw-text-xs);
 	}
 
@@ -393,11 +399,12 @@
 	}
 
 	.cw-time-picker__shell {
+		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 		align-items: end;
 		gap: var(--cw-space-2);
-		padding: var(--cw-space-3);
+		padding: var(--cw-space-3) var(--cw-space-3) var(--cw-space-3) var(--cw-field-status-start);
 		border: 1px solid var(--cw-control-border);
 		border-radius: var(--cw-control-radius);
 		background: var(--cw-control-bg);
@@ -525,12 +532,12 @@
 		color: var(--cw-text-primary);
 	}
 
-	.cw-time-picker__error {
-		color: var(--cw-tone-danger-text);
-	}
-
 	.cw-time-picker--error .cw-time-picker__shell {
 		border-color: var(--cw-tone-danger-border);
+	}
+
+	.cw-time-picker--valid .cw-time-picker__shell {
+		border-color: var(--cw-tone-success-border);
 	}
 
 	.cw-time-picker--disabled .cw-time-picker__shell,

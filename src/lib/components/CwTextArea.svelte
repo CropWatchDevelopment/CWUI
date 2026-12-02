@@ -1,6 +1,14 @@
 <script lang="ts">
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 	import type { CwSize } from '../types/index.js';
+	import CwFieldStatusBar from './CwFieldStatusBar.svelte';
+	import {
+		CW_FIELD_STATUS_LABELS,
+		cwDescribedBy,
+		cwFieldStatus,
+		type CwFieldStatusLabels,
+		type CwFieldStatusProps
+	} from './cwFieldStatus.js';
 
 	type ResizeMode = 'none' | 'vertical' | 'horizontal' | 'both';
 
@@ -16,12 +24,14 @@
 			| 'onblur'
 			| 'onfocus'
 			| 'oninvalid'
-		> {
+		>,
+		CwFieldStatusProps {
 		value?: string;
 		label?: string;
+		/** Helper text shown below the field. */
 		hint?: string;
-		error?: string;
-		valid?: boolean;
+		/** Override built-in English strings (the status bar's names). */
+		labels?: Partial<CwFieldStatusLabels>;
 		rows?: number;
 		resize?: ResizeMode;
 		showCount?: boolean;
@@ -43,6 +53,8 @@
 		hint,
 		error,
 		valid = false,
+		info,
+		labels,
 		rows = 5,
 		resize = 'vertical',
 		showCount = false,
@@ -67,22 +79,11 @@
 	const textareaId = $derived(id ?? `${uid}-textarea`);
 	let textareaRef = $state<HTMLTextAreaElement | null>(null);
 
-	const hasValidationIcon = $derived(!!error || (valid && !error));
-	const metaDescriptionId = $derived.by(() => {
-		if (error) {
-			return `${uid}-error`;
-		}
-
-		if (hint) {
-			return `${uid}-hint`;
-		}
-
-		return undefined;
-	});
-	const describedBy = $derived.by(() => {
-		const ids = [ariaDescribedBy, metaDescriptionId].filter(Boolean);
-		return ids.length > 0 ? ids.join(' ') : undefined;
-	});
+	const status = $derived(cwFieldStatus({ error, valid, info }, { ...CW_FIELD_STATUS_LABELS, ...labels }));
+	const statusId = `${uid}-status`;
+	const describedBy = $derived(
+		cwDescribedBy(ariaDescribedBy, status && statusId, hint && `${uid}-hint`)
+	);
 	const counterText = $derived.by(() => {
 		if (!showCount) {
 			return '';
@@ -136,8 +137,8 @@
 
 <div
 	class="cw-textarea cw-textarea--{size} {className}"
-	class:cw-textarea--error={!!error}
-	class:cw-textarea--valid={valid && !error}
+	class:cw-textarea--error={status?.tone === 'danger'}
+	class:cw-textarea--valid={status?.tone === 'success'}
 	class:cw-textarea--disabled={disabled}
 	class:cw-textarea--readonly={readOnly}
 >
@@ -152,7 +153,6 @@
 			bind:this={textareaRef}
 			id={textareaId}
 			class="cw-textarea__field"
-			class:cw-textarea__field--has-validation={hasValidationIcon}
 			{rows}
 			{required}
 			{disabled}
@@ -171,29 +171,13 @@
 			{...rest}
 		></textarea>
 
-		{#if hasValidationIcon}
-			<span class="cw-textarea__icon-wrap" aria-hidden="true">
-				{#if error}
-					<svg class="cw-textarea__icon cw-textarea__icon--error" viewBox="0 0 16 16" fill="none">
-						<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" />
-						<path d="M6 6l4 4M10 6l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-					</svg>
-				{:else if valid}
-					<svg class="cw-textarea__icon cw-textarea__icon--valid" viewBox="0 0 16 16" fill="none">
-						<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" />
-						<path d="M5.5 8l2 2 3.5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-					</svg>
-				{/if}
-			</span>
-		{/if}
+		<CwFieldStatusBar {status} id={statusId} {size} />
 	</div>
 
-	{#if error || hint || showCount}
+	{#if hint || showCount}
 		<div class="cw-textarea__meta">
 			<div class="cw-textarea__meta-copy">
-				{#if error}
-					<p class="cw-textarea__error" id="{uid}-error">{error}</p>
-				{:else if hint}
+				{#if hint}
 					<p class="cw-textarea__hint" id="{uid}-hint">{hint}</p>
 				{/if}
 			</div>
@@ -245,11 +229,13 @@
 	}
 
 	.cw-textarea__field {
+		/* Block, so the box around it (and the status bar) has no gap below. */
+		display: block;
 		width: 100%;
 		max-width: 100%;
 		min-width: 0;
 		min-height: 7.5rem;
-		padding: var(--_py) var(--_px);
+		padding: var(--_py) var(--_px) var(--_py) var(--cw-field-status-start);
 		font-family: var(--cw-font-family);
 		font-size: var(--_fs);
 		line-height: var(--cw-leading-relaxed);
@@ -272,35 +258,6 @@
 
 	.cw-textarea__field:focus-visible {
 		border-color: var(--cw-focus-ring-color);
-	}
-
-	.cw-textarea__field--has-validation {
-		padding-right: calc(var(--cw-space-10) + var(--cw-space-1));
-	}
-
-	.cw-textarea__icon-wrap {
-		position: absolute;
-		top: var(--_py);
-		right: var(--cw-space-3);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: var(--cw-text-muted);
-		pointer-events: none;
-	}
-
-	.cw-textarea__icon {
-		width: 1rem;
-		height: 1rem;
-		flex-shrink: 0;
-	}
-
-	.cw-textarea__icon--error {
-		color: var(--cw-tone-danger-text);
-	}
-
-	.cw-textarea__icon--valid {
-		color: var(--cw-tone-success-text);
 	}
 
 	.cw-textarea--error .cw-textarea__field,
@@ -340,15 +297,10 @@
 		min-width: 0;
 	}
 
-	.cw-textarea__error,
 	.cw-textarea__hint,
 	.cw-textarea__count {
 		margin: 0;
 		font-size: var(--cw-text-xs);
-	}
-
-	.cw-textarea__error {
-		color: var(--cw-tone-danger-text);
 	}
 
 	.cw-textarea__hint {

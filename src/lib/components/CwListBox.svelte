@@ -2,8 +2,19 @@
 	import type { Snippet } from 'svelte';
 	import type { CwListBoxItem } from '../types/index.js';
 	import CwChip from './CwChip.svelte';
+	import CwFieldStatusBar from './CwFieldStatusBar.svelte';
+	import {
+		CW_FIELD_STATUS_LABELS,
+		cwFieldStatus,
+		type CwFieldStatusLabels,
+		type CwFieldStatusProps
+	} from './cwFieldStatus.js';
 
-	interface Props {
+	/*
+	 * A status (error / valid / info) draws a box around the list with the
+	 * status bar inside its left edge. Without one the list stays borderless.
+	 */
+	interface Props extends CwFieldStatusProps {
 		/** List items to display */
 		items: CwListBoxItem<T>[];
 		/** Currently selected value(s). Bind for reactive selection. */
@@ -20,6 +31,8 @@
 		itemIcon?: Snippet<[CwListBoxItem<T>]>;
 		/** Optional snippet to render custom content on the right side */
 		itemEnd?: Snippet<[CwListBoxItem<T>]>;
+		/** Override built-in English strings (the status bar's names). */
+		labels?: Partial<CwFieldStatusLabels>;
 		class?: string;
 	}
 
@@ -32,10 +45,16 @@
 		onselect,
 		itemIcon,
 		itemEnd,
+		error,
+		valid,
+		info,
+		labels,
 		class: className = ''
 	}: Props = $props();
 
 	const uid = $props.id();
+	const status = $derived(cwFieldStatus({ error, valid, info }, { ...CW_FIELD_STATUS_LABELS, ...labels }));
+	const statusId = `${uid}-status`;
 	let listRef = $state<HTMLDivElement | null>(null);
 	/** Index of the item that currently owns tabindex=0 (roving tabindex). */
 	let focusIndex = $state(-1);
@@ -93,11 +112,16 @@
 	{/if}
 
 	<div
+		class="cw-listbox__control {status ? `cw-listbox__control--status cw-listbox__control--${status.tone}` : ''}"
+	>
+	<div
 		bind:this={listRef}
 		class="cw-listbox__list"
 		role="listbox"
 		aria-labelledby={heading ? `${uid}-heading` : undefined}
 		aria-label={heading ? undefined : ariaLabel}
+		aria-invalid={error ? 'true' : undefined}
+		aria-describedby={status ? statusId : undefined}
 	>
 		{#each items as item, index (item.value)}
 			<button
@@ -141,6 +165,8 @@
 			</button>
 		{/each}
 	</div>
+		<CwFieldStatusBar {status} id={statusId} />
+	</div>
 	{#if items.length === 0}
 		<p class="cw-listbox__empty">{emptyText}</p>
 	{/if}
@@ -151,6 +177,24 @@
 		display: flex;
 		flex-direction: column;
 		font-family: var(--cw-font-family);
+	}
+
+	.cw-listbox__control {
+		position: relative;
+	}
+
+	.cw-listbox__control--status {
+		padding: var(--cw-space-1) var(--cw-space-1) var(--cw-space-1) var(--cw-field-status-start);
+		border: 1px solid var(--cw-control-border);
+		border-radius: var(--cw-control-radius);
+	}
+
+	.cw-listbox__control--danger {
+		border-color: var(--cw-tone-danger-border);
+	}
+
+	.cw-listbox__control--success {
+		border-color: var(--cw-tone-success-border);
 	}
 
 	.cw-listbox__list {

@@ -275,10 +275,10 @@ export function fillRuleText(template: string, values: Record<string, string>): 
 }
 
 /**
- * The example reading the chart draws: where each sample sits across the
- * chart (0 = start, 1 = end) and how far down it (0 = top, 1 = bottom), for a
- * limit that alerts when the reading drops. The alert line is at 0.556 and
- * the reset line at 0.333 of the height.
+ * The story the example chart tells, as samples: where each one sits across
+ * the chart (0 = start, 1 = end) and how far it has gone towards the alert side
+ * (0 = far from it, 1 = deep in it). The alert line is at 0.556 and the reset
+ * line at 0.333 of that scale.
  */
 export const CW_RULE_EXAMPLE = {
 	alertLine: 0.556,
@@ -309,27 +309,28 @@ export const CW_RULE_EXAMPLE = {
 	steps: [3, 7, 12, 17] as readonly number[]
 };
 
+/** How long the example's sample readings span: seven hours, so a wide chart labels whole hours. */
+const RULE_EXAMPLE_SPAN = 7 * 60 * 60 * 1000;
+
 /**
- * The example's geometry in pixels for a plot `width` × `height`. A limit that
- * alerts when the reading rises is the same picture upside down.
+ * The example's readings for a limit at `alert` with its reset at `reset`, in
+ * the unit shown: CW_RULE_EXAMPLE scaled so its alert and reset lines land on
+ * the two values. A limit that alerts when the reading drops gets the same
+ * story upside down, because its alert value is below its reset. The readings
+ * start at `start` and span seven hours.
  */
-export function ruleExampleGeometry(direction: 'below' | 'above', width: number, height: number) {
-	const y = (down: number) => (direction === 'below' ? down : 1 - down) * height;
-	const points = CW_RULE_EXAMPLE.samples.map(([across, down]) => ({
-		x: Math.round(across * width * 10) / 10,
-		y: Math.round(y(down) * 10) / 10
+export function ruleExampleReadings(
+	alert: number,
+	reset: number,
+	start: Date = new Date(2026, 0, 1, 6, 0)
+): { readings: { timestamp: Date; value: number }[]; steps: { timestamp: Date; value: number }[] } {
+	const { alertLine, resetLine, samples, steps } = CW_RULE_EXAMPLE;
+	const perUnit = (alert - reset) / (alertLine - resetLine);
+	// Two decimals for a small gap, so the readings do not land on the lines.
+	const factor = Math.abs(alert - reset) < 1 ? 100 : 10;
+	const readings = samples.map(([across, toward]) => ({
+		timestamp: new Date(start.getTime() + Math.round((across * RULE_EXAMPLE_SPAN) / 60_000) * 60_000),
+		value: Math.round((reset + (toward - resetLine) * perUnit) * factor) / factor
 	}));
-	const alertY = Math.round(y(CW_RULE_EXAMPLE.alertLine) * 10) / 10;
-	return {
-		points,
-		polyline: points.map((point) => `${point.x},${point.y}`).join(' '),
-		alertY,
-		resetY: Math.round(y(CW_RULE_EXAMPLE.resetLine) * 10) / 10,
-		/** The alert zone: from the alert line to the edge the reading alerts towards. */
-		zone:
-			direction === 'below'
-				? { y: alertY, height: Math.round((height - alertY) * 10) / 10 }
-				: { y: 0, height: alertY },
-		steps: CW_RULE_EXAMPLE.steps.map((sample) => points[sample])
-	};
+	return { readings, steps: steps.map((sample) => readings[sample]) };
 }

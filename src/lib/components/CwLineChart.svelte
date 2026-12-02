@@ -63,6 +63,7 @@
 	import type {
 		CwNoDataMessage,
 		CwLineChartAlert,
+		CwLineChartAlertSeverity,
 		CwLineChartAlertPoint,
 		CwLineChartDataPoint,
 		CwLineChartSecondaryDataPoint,
@@ -167,6 +168,8 @@
 	let showPrimary = $state(true);
 	let showSecondary = $state(true);
 	let showThresholds = $state(true);
+	/** Thresholds with their own colour (and legend entry) that the user hid. */
+	let hiddenThresholdIds = $state<string[]>([]);
 	/** Index into `data` (or `secondaryData` when there is no primary) for keyboard navigation. */
 	let focusIndex = $state<number | null>(null);
 
@@ -217,6 +220,27 @@
 		];
 	});
 
+	/* A threshold with its own colour has its own legend entry and toggle; the
+	   others share one. */
+	const ownThresholds = $derived(resolvedThresholds.filter((thresholdLine) => thresholdLine.color));
+	const groupedThresholds = $derived(resolvedThresholds.filter((thresholdLine) => !thresholdLine.color));
+	const visibleThresholds = $derived(
+		resolvedThresholds.filter((thresholdLine) =>
+			thresholdLine.color ? !hiddenThresholdIds.includes(thresholdLine.id) : showThresholds
+		)
+	);
+
+	function toggleThreshold(id: string) {
+		hiddenThresholdIds = hiddenThresholdIds.includes(id)
+			? hiddenThresholdIds.filter((hidden) => hidden !== id)
+			: [...hiddenThresholdIds, id];
+	}
+
+	/** Warning and critical markers are alerts; info and neutral ones are not. */
+	function isAlertSeverity(severity: CwLineChartAlertSeverity | undefined): boolean {
+		return severity !== 'info' && severity !== 'neutral';
+	}
+
 	const thresholdComparisonValue = $derived.by(() => {
 		if (resolvedThresholds.length !== 1) return undefined;
 		return resolvedThresholds[0].value;
@@ -229,7 +253,8 @@
 				timestamp: point.timestamp,
 				value: point.value,
 				message: alert.message,
-				severity: alert.severity
+				severity: alert.severity,
+				label: alert.label
 			}))
 		);
 
@@ -280,7 +305,7 @@
 				for (const d of data) yield d.value;
 				for (const a of resolvedAlertPoints) yield a.value;
 			}
-			if (showThresholds) for (const t of resolvedThresholds) yield t.value;
+			for (const t of visibleThresholds) yield t.value;
 		}
 		return paddedRange(extent(values()));
 	});
@@ -435,8 +460,8 @@
 			? resolvedAlertPoints.filter((_, i) => Math.abs(scaleT(alertTimes[i]) - relX) <= 12)
 			: [];
 		const hoveredThresholds =
-			showThresholds && relY !== null
-				? resolvedThresholds.filter(
+			relY !== null
+				? visibleThresholds.filter(
 						(thresholdLine) => Math.abs(scalePrimaryY(thresholdLine.value) - relY) <= 6
 					)
 				: [];
@@ -543,13 +568,13 @@
 		}
 		return thresholdLine.name;
 	});
+	function thresholdLabel(thresholdLine: CwLineChartThreshold): string {
+		return `${thresholdLine.name} (${formatWithUnit(thresholdLine.value, primaryUnit)})`;
+	}
 	const thresholdLegendLabel = $derived.by(() => {
-		if (resolvedThresholds.length === 0) return '';
-		if (resolvedThresholds.length === 1) {
-			const thresholdLine = resolvedThresholds[0];
-			return `${thresholdLine.name} (${formatWithUnit(thresholdLine.value, primaryUnit)})`;
-		}
-		return l.thresholdsCount.replace('{count}', String(resolvedThresholds.length));
+		if (groupedThresholds.length === 0) return '';
+		if (groupedThresholds.length === 1) return thresholdLabel(groupedThresholds[0]);
+		return l.thresholdsCount.replace('{count}', String(groupedThresholds.length));
 	});
 
 	/* Never let the user hide the last visible data series. */
@@ -602,6 +627,34 @@
 
 		<svg {width} {height} class="cw-lchart__svg" aria-hidden="true">
 			<g transform="translate({margin.left},{margin.top})">
+				<!-- Shaded zones beside thresholds (under everything else) -->
+				{#if showPlotContent}
+					{#each visibleThresholds as thresholdLine (thresholdLine.id)}
+						{#if thresholdLine.zone}
+							{@const ty = Math.min(chartHeight, Math.max(0, scalePrimaryY(thresholdLine.value)))}
+							{@const above = thresholdLine.zone === 'above'}
+							<rect
+								x="0"
+								y={above ? 0 : ty}
+								width={chartWidth}
+								height={above ? ty : chartHeight - ty}
+								class="cw-lchart__zone"
+								style:--_zone={thresholdLine.color}
+							/>
+							{#if thresholdLine.zoneLabel}
+								<text
+									x="8"
+									y={above ? 16 : chartHeight - 8}
+									class="cw-lchart__zone-label"
+									style:--_zone={thresholdLine.color}
+								>
+									{thresholdLine.zoneLabel}
+								</text>
+							{/if}
+						{/if}
+					{/each}
+				{/if}
+
 				<!-- Grid lines -->
 				{#if showGrid}
 					{#each primaryTicks.values as tick (tick)}
@@ -618,24 +671,28 @@
 
 				{#if showPlotContent}
 					<!-- Threshold lines -->
-					{#if showThresholds}
-						{#each resolvedThresholds as thresholdLine (thresholdLine.id)}
-							{@const ty = scalePrimaryY(thresholdLine.value)}
-							<line
-								x1="0"
-								y1={ty}
-								x2={chartWidth}
-								y2={ty}
-								class="cw-lchart__threshold"
-								class:cw-lchart__threshold--active={hoveredThresholdIds.includes(thresholdLine.id)}
-							/>
-							{#if resolvedThresholds.length === 1 && singleThresholdLabel}
-								<text x={chartWidth + 4} y={ty + 4} class="cw-lchart__threshold-label">
-									{singleThresholdLabel}
-								</text>
-							{/if}
-						{/each}
-					{/if}
+					{#each visibleThresholds as thresholdLine (thresholdLine.id)}
+						{@const ty = scalePrimaryY(thresholdLine.value)}
+						<line
+							x1="0"
+							y1={ty}
+							x2={chartWidth}
+							y2={ty}
+							class="cw-lchart__threshold"
+							class:cw-lchart__threshold--active={hoveredThresholdIds.includes(thresholdLine.id)}
+							style:stroke={thresholdLine.color}
+						/>
+						{#if resolvedThresholds.length === 1 && singleThresholdLabel}
+							<text
+								x={chartWidth + 4}
+								y={ty + 4}
+								class="cw-lchart__threshold-label"
+								style:fill={thresholdLine.color}
+							>
+								{singleThresholdLabel}
+							</text>
+						{/if}
+					{/each}
 
 					<!-- Primary line -->
 					{#if showPrimary && data.length > 1}
@@ -655,7 +712,7 @@
 								cy={scalePrimaryY(point.value)}
 								r={focusIndex === index ? 5 : 3}
 								class="cw-lchart__point"
-								class:cw-lchart__point--over={showThresholds &&
+								class:cw-lchart__point--over={visibleThresholds.length === 1 &&
 									thresholdComparisonValue !== undefined &&
 									point.value > thresholdComparisonValue}
 							/>
@@ -671,9 +728,11 @@
 								transform="translate({ax},{ay - 20 - alertPoint.stackIndex * 22})"
 								class="cw-lchart__alert"
 								class:cw-lchart__alert--critical={alertPoint.severity === 'critical'}
+								class:cw-lchart__alert--info={alertPoint.severity === 'info'}
+								class:cw-lchart__alert--neutral={alertPoint.severity === 'neutral'}
 							>
-								<circle r="10" class="cw-lchart__pulse" />
-								<text y="4" text-anchor="middle">!</text>
+								<circle r="10" class:cw-lchart__pulse={isAlertSeverity(alertPoint.severity)} />
+								<text y="4" text-anchor="middle">{alertPoint.label ?? '!'}</text>
 							</g>
 						{/each}
 					{/if}
@@ -770,7 +829,10 @@
 					<div class="cw-lchart__tt-section">
 						{#each tooltipData.thresholds as thresholdLine (thresholdLine.id)}
 							<div class="cw-lchart__tt-row">
-								<span class="cw-lchart__tt-threshold-marker"></span>
+								<span
+									class="cw-lchart__tt-threshold-marker"
+									style:border-top-color={thresholdLine.color}
+								></span>
 								<span class="cw-lchart__tt-muted">{thresholdLine.name}</span>
 								<span class="cw-lchart__tt-value">{formatWithUnit(thresholdLine.value, primaryUnit)}</span>
 							</div>
@@ -780,16 +842,25 @@
 				{#if tooltipData.alerts.length > 0}
 					<div class="cw-lchart__tt-section">
 						{#each tooltipData.alerts as alertPoint (alertPoint.renderId)}
+							{@const isAlert = isAlertSeverity(alertPoint.severity)}
 							<div
 								class="cw-lchart__tt-alert"
 								class:cw-lchart__tt-alert--critical={alertPoint.severity === 'critical'}
+								class:cw-lchart__tt-alert--info={alertPoint.severity === 'info'}
+								class:cw-lchart__tt-alert--neutral={alertPoint.severity === 'neutral'}
 							>
-								<svg viewBox="0 0 16 16" fill="none" class="cw-lchart__tt-alert-icon">
-									<path d="M8 1l7 14H1L8 1z" stroke="currentColor" stroke-width="1.5" />
-								</svg>
+								{#if alertPoint.label}
+									<span class="cw-lchart__tt-alert-badge">{alertPoint.label}</span>
+								{:else}
+									<svg viewBox="0 0 16 16" fill="none" class="cw-lchart__tt-alert-icon">
+										<path d="M8 1l7 14H1L8 1z" stroke="currentColor" stroke-width="1.5" />
+									</svg>
+								{/if}
 								<div class="cw-lchart__tt-alert-copy">
 									<div class="cw-lchart__tt-alert-head">
-										<span>{alertPoint.severity === 'critical' ? l.criticalAlert : l.alert}</span>
+										{#if isAlert}
+											<span>{alertPoint.severity === 'critical' ? l.criticalAlert : l.alert}</span>
+										{/if}
 										<span>{formatWithUnit(alertPoint.value, primaryUnit)}</span>
 									</div>
 									<div>{alertPoint.message}</div>
@@ -838,7 +909,7 @@
 				</button>
 			{/if}
 
-			{#if resolvedThresholds.length > 0}
+			{#if groupedThresholds.length > 0}
 				<button
 					type="button"
 					class="cw-lchart__legend-btn"
@@ -849,6 +920,21 @@
 					{thresholdLegendLabel}
 				</button>
 			{/if}
+
+			{#each ownThresholds as thresholdLine (thresholdLine.id)}
+				<button
+					type="button"
+					class="cw-lchart__legend-btn"
+					aria-pressed={!hiddenThresholdIds.includes(thresholdLine.id)}
+					onclick={() => toggleThreshold(thresholdLine.id)}
+				>
+					<span
+						class="cw-lchart__legend-marker cw-lchart__legend-marker--threshold"
+						style:border-top-color={thresholdLine.color}
+					></span>
+					{thresholdLabel(thresholdLine)}
+				</button>
+			{/each}
 		</div>
 	{/if}
 
@@ -942,6 +1028,30 @@
 	}
 	.cw-lchart__alert--critical text {
 		fill: var(--cw-tone-danger-solid-text);
+	}
+
+	.cw-lchart__alert--info circle {
+		fill: var(--cw-tone-info-solid-bg);
+	}
+	.cw-lchart__alert--info text {
+		fill: var(--cw-tone-info-solid-text);
+	}
+	.cw-lchart__alert--neutral circle {
+		fill: var(--cw-chart-card-bg, var(--cw-bg-surface));
+		stroke: var(--cw-text-secondary);
+	}
+	.cw-lchart__alert--neutral text {
+		fill: var(--cw-text-primary);
+	}
+
+	/* ── Zone beside a threshold ──────────── */
+	.cw-lchart__zone {
+		fill: color-mix(in srgb, var(--_zone, var(--cw-chart-threshold)) 14%, transparent);
+	}
+	.cw-lchart__zone-label {
+		fill: var(--_zone, var(--cw-chart-threshold));
+		font-size: var(--cw-chart-tick-size);
+		font-weight: var(--cw-font-semibold);
 	}
 
 	/* ── Threshold ────────────────────────── */
@@ -1084,6 +1194,28 @@
 	.cw-lchart__tt-alert--critical {
 		background-color: var(--cw-tone-danger-solid-bg);
 		color: var(--cw-tone-danger-solid-text);
+	}
+	.cw-lchart__tt-alert--info {
+		background-color: var(--cw-tone-info-solid-bg);
+		color: var(--cw-tone-info-solid-text);
+	}
+	.cw-lchart__tt-alert--neutral {
+		background-color: transparent;
+		color: inherit;
+		box-shadow: inset 0 0 0 1px var(--cw-border-default);
+	}
+	.cw-lchart__tt-alert-badge {
+		display: inline-grid;
+		place-items: center;
+		flex-shrink: 0;
+		min-width: 1.125rem;
+		height: 1.125rem;
+		padding: 0 0.25rem;
+		border-radius: var(--cw-radius-full);
+		box-shadow: inset 0 0 0 1.5px currentColor;
+		font-size: 0.6875rem;
+		font-weight: var(--cw-font-bold);
+		font-variant-numeric: tabular-nums;
 	}
 	.cw-lchart__tt-alert-icon {
 		height: 0.75rem;

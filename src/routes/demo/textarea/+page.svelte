@@ -179,6 +179,20 @@
 	</CwCard>
 </div>
 
+<section class="demo-section">
+	<h3>Status bar</h3>
+	<p class="demo-hint">
+		The same status bar as CwInput: red for <code>error</code>, green for <code>valid</code> (with
+		<code>true</code> or its own message), blue for <code>info</code>. Hover the bar, or tap it on a
+		phone, for the message. An error flashes the side red when it first appears.
+	</p>
+	<div class="demo-grid">
+		<CwTextAreaComponent label="Error" value="Pump ran." rows={3} error="Add at least 20 characters" />
+		<CwTextAreaComponent label="Valid" value="Pump 2 replaced, pressure back to normal." rows={3} valid="Ready to save" />
+		<CwTextAreaComponent label="Info" value="Night shift handover" rows={3} info="Everyone at this location can read it" />
+	</div>
+</section>
+
 <section class="demo-section demo-section--spaced">
 	<h3>Sizes &amp; states</h3>
 	<div class="demo-grid">

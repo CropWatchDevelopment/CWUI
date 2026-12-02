@@ -124,6 +124,26 @@ ${SCRIPT_CLOSE}
 </p>
 
 <section class="demo-section">
+	<h3>Status bar</h3>
+	<p class="demo-hint">
+		A status draws a box around the list with the same status bar as CwInput: red for <code>error</code>, green for <code>valid</code> (with
+		<code>true</code> or its own message), blue for <code>info</code>. Hover the bar, or tap it on a
+		phone, for the message. An error flashes the side red when it first appears.
+	</p>
+	<div class="demo-columns">
+		<div class="demo-sidebar">
+			<CwListBox heading="Error" items={statusItems} error="Pick a status to continue" />
+		</div>
+		<div class="demo-sidebar">
+			<CwListBox heading="Valid" items={statusItems} value="active" valid />
+		</div>
+		<div class="demo-sidebar">
+			<CwListBox heading="Info" items={statusItems} value="active" info="Only active sensors send alerts" />
+		</div>
+	</div>
+</section>
+
+<section class="demo-section">
 	<h3>Sidebar lists</h3>
 
 <div class="demo-columns">

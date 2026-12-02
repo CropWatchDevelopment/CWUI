@@ -1,3 +1,9 @@
+<!--
+	@component
+	@deprecated CropWatch no longer uses this editor. For rules use CwRuleCondition,
+	for report levels use CwAlertLevels; both bind the same CwAlertPointsValue.
+	Kept so older code keeps working.
+-->
 <script lang="ts">
 	import type {
 		CwAlertPointCondition,

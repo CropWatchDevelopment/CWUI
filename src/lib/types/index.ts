@@ -103,12 +103,34 @@ export interface CwLineSeries {
 	color?: string;
 }
 
-export type CwLineChartAlertSeverity = 'warning' | 'critical';
+/* ── Notice and segmented control ─────────────────────── */
+
+/** The tone of a CwNotice: a note, information, success, a warning or a problem. */
+export type CwNoticeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+
+/** One choice of a CwSegmentedControl. */
+export interface CwSegmentedOption<T extends string = string> {
+	/** What the button shows ("°C"). */
+	label: string;
+	value: T;
+	/** Name for screen readers when `label` is short or a symbol ("Celsius"). */
+	ariaLabel?: string;
+	disabled?: boolean;
+}
+
+/**
+ * How a marker looks. `warning` (the default) and `critical` are alerts: they
+ * pulse and their tooltip says "Alert". `info` (blue) and `neutral` (outline)
+ * mark something else that happened, such as a reset.
+ */
+export type CwLineChartAlertSeverity = 'warning' | 'critical' | 'info' | 'neutral';
 
 export interface CwLineChartAlert {
 	id: string;
 	message: string;
 	severity?: CwLineChartAlertSeverity;
+	/** One or two characters drawn in the marker ("1", "2"…) instead of "!". */
+	label?: string;
 }
 
 export interface CwLineChartDataPoint {
@@ -134,6 +156,15 @@ export interface CwLineChartThreshold {
 	id: string;
 	name: string;
 	value: number;
+	/**
+	 * CSS colour of the line (a colour or `var(--token)`). A threshold with its
+	 * own colour gets its own legend entry, which shows and hides it alone.
+	 */
+	color?: string;
+	/** Shades the side of the line where readings are out of bounds. */
+	zone?: 'above' | 'below';
+	/** Text written inside the shaded zone ("Alert zone"). */
+	zoneLabel?: string;
 }
 
 export interface CwDonutSegment {

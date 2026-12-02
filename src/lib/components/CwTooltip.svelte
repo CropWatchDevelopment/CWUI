@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import { tick, type Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import type { CwTone } from '../types/index.js';
 	import { cwTooltipShift, cwVisibleArea } from './cwTooltipPlacement.js';
 
@@ -14,6 +14,15 @@
 		position?: CwTooltipPosition;
 		/** Colour tone */
 		tone?: CwTone;
+		/**
+		 * Keeps the bubble shown without hover or focus. Bind it and toggle it
+		 * from the trigger's click so a tap opens the tooltip on a touch screen
+		 * (touch has no hover). Escape or a press anywhere outside the trigger
+		 * sets it back to `false`.
+		 */
+		open?: boolean;
+		/** id of the bubble, for an `aria-describedby` outside the tooltip. Generated when left out. */
+		id?: string;
 		/** Wrapped trigger content */
 		children: Snippet;
 		class?: string;
@@ -23,36 +32,74 @@
 		value,
 		position = 'top',
 		tone = 'info',
+		open = $bindable(false),
+		id,
 		children,
 		class: className = ''
 	}: Props = $props();
 
-	const bubbleId = $props.id();
+	const uid = $props.id();
+	const bubbleId = $derived(id ?? uid);
 	const FOCUSABLE =
 		'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
 	let wrapper = $state<HTMLSpanElement>();
 	let bubble = $state<HTMLSpanElement>();
-	let visible = $state(false);
+	let hovered = $state(false);
+	let focused = $state(false);
+	const visible = $derived(open || hovered || focused);
 	/* px the bubble slides along the trigger to stay on screen and out of any
 	   clipping ancestor (a trigger at the edge of a card or the page). */
 	let shift = $state(0);
 
-	async function show() {
-		visible = true;
-		await tick();
-		if (!visible || !wrapper || !bubble) return;
+	// Effects run after the DOM update, so the bubble is already displayed
+	// and measurable here. Re-measured when the text changes while it is open.
+	$effect(() => {
+		if (!visible || !wrapper || !bubble) {
+			shift = 0;
+			return;
+		}
+		void value;
 		shift = cwTooltipShift(
 			position,
 			wrapper.getBoundingClientRect(),
 			{ width: bubble.offsetWidth, height: bubble.offsetHeight },
 			cwVisibleArea(wrapper)
 		);
+	});
+
+	/* A touch fires pointerenter on press and pointerleave on release, which
+	   would flash the bubble for an instant. Touch opens it through `open`. */
+	function handlePointerEnter(event: PointerEvent) {
+		if (event.pointerType !== 'touch') hovered = true;
 	}
-	function hide() {
-		visible = false;
-		shift = 0;
+	function handlePointerLeave(event: PointerEvent) {
+		if (event.pointerType !== 'touch') hovered = false;
 	}
+
+	/* Keyboard focus shows the bubble. A click or tap that focuses a button
+	   does not (it is not :focus-visible), or a second tap could not close it. */
+	function handleFocusIn(event: FocusEvent) {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		try {
+			focused = target.matches(':focus-visible');
+		} catch {
+			focused = true;
+		}
+	}
+	function handleFocusOut(event: FocusEvent) {
+		if (!wrapper?.contains(event.relatedTarget as Node | null)) focused = false;
+	}
+
+	$effect(() => {
+		if (!open) return;
+		function handlePointerDown(event: PointerEvent) {
+			if (wrapper && !wrapper.contains(event.target as Node | null)) open = false;
+		}
+		window.addEventListener('pointerdown', handlePointerDown, true);
+		return () => window.removeEventListener('pointerdown', handlePointerDown, true);
+	});
 
 	/* Link the trigger to the bubble so screen readers announce the tooltip text
 	   as its description (WCAG 1.3.1 / 4.1.2). */
@@ -61,14 +108,15 @@
 	$effect(() => {
 		const trigger = wrapper?.querySelector<HTMLElement>(FOCUSABLE);
 		if (!trigger) return;
+		const describedBy = bubbleId;
 		const existing = trigger.getAttribute('aria-describedby') ?? '';
 		const ids = existing.split(/\s+/).filter(Boolean);
-		if (ids.includes(bubbleId)) return;
-		trigger.setAttribute('aria-describedby', [...ids, bubbleId].join(' '));
+		if (ids.includes(describedBy)) return;
+		trigger.setAttribute('aria-describedby', [...ids, describedBy].join(' '));
 		return () => {
 			const current = (trigger.getAttribute('aria-describedby') ?? '')
 				.split(/\s+/)
-				.filter((id) => id && id !== bubbleId);
+				.filter((id) => id && id !== describedBy);
 			if (current.length) trigger.setAttribute('aria-describedby', current.join(' '));
 			else trigger.removeAttribute('aria-describedby');
 		};
@@ -76,7 +124,11 @@
 
 	/* WCAG 1.4.13: the tooltip can be dismissed without moving pointer or focus. */
 	function handleWindowKeydown(event: KeyboardEvent) {
-		if (visible && event.key === 'Escape') hide();
+		if (visible && event.key === 'Escape') {
+			hovered = false;
+			focused = false;
+			open = false;
+		}
 	}
 </script>
 
@@ -86,10 +138,10 @@
 <span
 	bind:this={wrapper}
 	class="cw-tooltip {className}"
-	onpointerenter={show}
-	onpointerleave={hide}
-	onfocusin={show}
-	onfocusout={hide}
+	onpointerenter={handlePointerEnter}
+	onpointerleave={handlePointerLeave}
+	onfocusin={handleFocusIn}
+	onfocusout={handleFocusOut}
 >
 	{@render children()}
 

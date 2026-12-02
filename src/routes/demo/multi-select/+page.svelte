@@ -251,6 +251,33 @@
 	</svg>
 {/snippet}
 
+<section class="demo-section">
+	<h3>Status bar</h3>
+	<p class="demo-hint">
+		The same status bar as CwInput: red for <code>error</code>, green for <code>valid</code> (with
+		<code>true</code> or its own message), blue for <code>info</code>. Hover the bar, or tap it on a
+		phone, for the message. An error flashes the side red when it first appears.
+	</p>
+	<div class="demo-grid">
+		<CwMultiSelect {options} label="Error" error="Pick at least one option" />
+		<CwMultiSelect
+			{options}
+			label="Valid"
+			value={[{ id: options[0].value, label: options[0].label }]}
+			valid="Ready to save"
+		/>
+		<CwMultiSelect
+			{options}
+			label="Info"
+			value={[
+				{ id: options[1].value, label: options[1].label },
+				{ id: options[2].value, label: options[2].label }
+			]}
+			info="Each crop gets its own targets"
+		/>
+	</div>
+</section>
+
 <section class="demo-section demo-section--spaced">
 	<h3>Actions inside the box</h3>
 	<div class="demo-grid">

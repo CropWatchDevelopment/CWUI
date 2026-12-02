@@ -2,7 +2,15 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import type { CwSelectAction, CwSize } from '../types/index.js';
+	import CwFieldStatusBar from './CwFieldStatusBar.svelte';
 	import CwSelectActions from './CwSelectActions.svelte';
+	import {
+		CW_FIELD_STATUS_LABELS,
+		cwDescribedBy,
+		cwFieldStatus,
+		type CwFieldStatusLabels,
+		type CwFieldStatusProps
+	} from './cwFieldStatus.js';
 	import { matchesSearch } from './cwSelectSearch.js';
 
 	type GroupKey = string | number;
@@ -27,7 +35,7 @@
 		label: string;
 	}
 
-	interface CwMultiSelectLabels {
+	interface CwMultiSelectLabels extends CwFieldStatusLabels {
 		/** Accessible label for a chip's remove button. `{label}` is replaced with the chip text. */
 		remove: string;
 		/** Overflow chip text. `{count}` is replaced with the hidden count. */
@@ -42,7 +50,7 @@
 		empty: string;
 	}
 
-	interface Props {
+	interface Props extends CwFieldStatusProps {
 		options: Option[];
 		/** Optional group definitions. When provided, options are rendered under group headings in the order given. Options whose `group` key is missing from this list render ungrouped at the end. */
 		groups?: Group[];
@@ -54,9 +62,8 @@
 		placeholder?: string;
 		autocomplete?: HTMLInputAttributes['autocomplete'];
 		disabled?: boolean;
-		/** Helper text shown below the trigger. Replaced by `error` when set. */
+		/** Helper text shown below the trigger. */
 		hint?: string;
-		error?: string;
 		label?: string;
 		/** Control size. Matches CwInput / CwDropdown heights. */
 		size?: CwSize;
@@ -99,6 +106,8 @@
 		disabled = false,
 		hint,
 		error,
+		valid,
+		info,
 		label,
 		size = 'md',
 		labels,
@@ -119,7 +128,6 @@
 	const uid = $props.id();
 	const triggerId = $derived(id ?? `${uid}-trigger`);
 	const listboxId = `${uid}-listbox`;
-	const describedBy = $derived(error ? `${uid}-error` : hint ? `${uid}-hint` : undefined);
 	const text = $derived({
 		remove: 'Remove {label}',
 		more: '+{count} more',
@@ -127,8 +135,12 @@
 		clearAllInGroup: 'Clear all in {group}',
 		search: searchPlaceholder,
 		empty: 'No options',
+		...CW_FIELD_STATUS_LABELS,
 		...labels
 	});
+	const status = $derived(cwFieldStatus({ error, valid, info }, text));
+	const statusId = `${uid}-status`;
+	const describedBy = $derived(cwDescribedBy(status && statusId, hint && `${uid}-hint`));
 
 	function fill(template: string, values: Record<string, string | number>) {
 		return template.replace(/\{(\w+)\}/g, (match, key: string) =>
@@ -520,7 +532,8 @@
 <div
 	bind:this={rootRef}
 	class="cw-multiselect cw-multiselect--{size} {className}"
-	class:cw-multiselect--error={!!error}
+	class:cw-multiselect--error={status?.tone === 'danger'}
+	class:cw-multiselect--valid={status?.tone === 'success'}
 	class:cw-multiselect--disabled={disabled}
 >
 	{#if label}
@@ -543,6 +556,7 @@
 		/>
 	{/if}
 
+	<div class="cw-multiselect__control">
 	<div
 		bind:this={triggerRef}
 		id={triggerId}
@@ -596,6 +610,9 @@
 		<svg class="cw-multiselect__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 			<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
 		</svg>
+	</div>
+		<!-- Beside the trigger, so a press on the bar does not open the list. -->
+		<CwFieldStatusBar {status} id={statusId} {size} />
 	</div>
 
 	{#if open}
@@ -710,9 +727,7 @@
 		</div>
 	{/if}
 
-	{#if error}
-		<p class="cw-multiselect__message cw-multiselect__message--error" id="{uid}-error">{error}</p>
-	{:else if hint}
+	{#if hint}
 		<p class="cw-multiselect__message" id="{uid}-hint">{hint}</p>
 	{/if}
 </div>
@@ -762,6 +777,10 @@
 		border: 0;
 	}
 
+	.cw-multiselect__control {
+		position: relative;
+	}
+
 	.cw-multiselect__trigger {
 		display: flex;
 		align-items: center;
@@ -769,7 +788,7 @@
 		gap: var(--cw-space-2);
 		width: 100%;
 		min-height: var(--_h);
-		padding: var(--cw-space-1) var(--_px);
+		padding: var(--cw-space-1) var(--_px) var(--cw-space-1) var(--cw-field-status-start);
 		font-family: var(--cw-font-family);
 		font-size: var(--_fs);
 		color: var(--cw-control-text);
@@ -1118,6 +1137,11 @@
 		border-color: var(--cw-tone-danger-border);
 	}
 
+	.cw-multiselect--valid .cw-multiselect__trigger,
+	.cw-multiselect--valid .cw-multiselect__trigger:hover {
+		border-color: var(--cw-tone-success-border);
+	}
+
 	.cw-multiselect--disabled .cw-multiselect__trigger {
 		color: var(--cw-text-disabled);
 		background-color: var(--cw-control-bg-readonly);
@@ -1133,9 +1157,5 @@
 		margin: 0;
 		font-size: var(--cw-text-xs);
 		color: var(--cw-text-muted);
-	}
-
-	.cw-multiselect__message--error {
-		color: var(--cw-tone-danger-text);
 	}
 </style>

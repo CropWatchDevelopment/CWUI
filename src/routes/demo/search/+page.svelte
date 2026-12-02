@@ -48,6 +48,20 @@
 </p>
 
 <section class="demo-section">
+	<h3>Status bar</h3>
+	<p class="demo-hint">
+		The same status bar as CwInput: red for <code>error</code>, green for <code>valid</code> (with
+		<code>true</code> or its own message), blue for <code>info</code>. Hover the bar, or tap it on a
+		phone, for the message. An error flashes the side red when it first appears.
+	</p>
+	<div class="demo-grid">
+		<CwSearchInput label="Error" placeholder="Search fruit" {fetchSuggestions} error="Pick a fruit to continue" />
+		<CwSearchInput label="Valid" value="Apple" {fetchSuggestions} valid="Apple is in stock" />
+		<CwSearchInput label="Info" value="Cherry" {fetchSuggestions} info="Seasonal: May to July" />
+	</div>
+</section>
+
+<section class="demo-section">
 	<h3>Basic</h3>
 	<div class="demo-field">
 		<CwSearchInput

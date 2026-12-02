@@ -4,8 +4,13 @@
 	import type { CwSize } from '../types/index.js';
 	import CwInput from './CwInput.svelte';
 	import CwSpinner from './CwSpinner.svelte';
+	import {
+		CW_FIELD_STATUS_LABELS,
+		type CwFieldStatusLabels,
+		type CwFieldStatusProps
+	} from './cwFieldStatus.js';
 
-	interface CwSearchInputLabels {
+	interface CwSearchInputLabels extends CwFieldStatusLabels {
 		/** Shown when a search returns no suggestions. */
 		noResults: string;
 		/** Shown when `fetchSuggestions` rejects. */
@@ -14,7 +19,7 @@
 		clear: string;
 	}
 
-	interface Props {
+	interface Props extends CwFieldStatusProps {
 		value?: string;
 		name?: string;
 		/** Native id forwarded to the underlying `<input>`. */
@@ -30,10 +35,8 @@
 		label?: string;
 		/** Accessible name when no visible `label` is shown (e.g. a nav search box). */
 		ariaLabel?: string;
-		/** Helper text shown below the field. Replaced by `error` when set. */
+		/** Helper text shown below the field. */
 		hint?: string;
-		/** Validation error for the field itself (not the suggestion fetch). */
-		error?: string;
 		clearable?: boolean;
 		disabled?: boolean;
 		/** Control size. Matches CwInput. */
@@ -61,6 +64,8 @@
 		ariaLabel,
 		hint,
 		error,
+		valid,
+		info,
 		clearable = true,
 		disabled = false,
 		size = 'md',
@@ -76,6 +81,7 @@
 		noResults: 'No results found',
 		error: 'Couldn’t load suggestions. Try again.',
 		clear: 'Clear',
+		...CW_FIELD_STATUS_LABELS,
 		...labels
 	});
 
@@ -271,12 +277,19 @@
 		{label}
 		{hint}
 		{error}
+		{valid}
+		{info}
 		{disabled}
 		{size}
 		{placeholder}
 		{autocomplete}
 		{clearable}
-		labels={{ clear: text.clear }}
+		labels={{
+			clear: text.clear,
+			statusError: text.statusError,
+			statusValid: text.statusValid,
+			statusInfo: text.statusInfo
+		}}
 		role={fetchSuggestions ? 'combobox' : undefined}
 		aria-autocomplete={fetchSuggestions ? 'list' : undefined}
 		aria-expanded={fetchSuggestions ? open : undefined}

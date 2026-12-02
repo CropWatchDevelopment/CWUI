@@ -68,9 +68,16 @@ export interface CwRuleConditionLabels {
 	exampleAlertLine: string;
 	exampleResetLine: string;
 	exampleZone: string;
+	/** @deprecated No longer shown: the example chart has a time axis. */
 	exampleTime: string;
 	/** What the chart shows, for screen readers. */
 	exampleAria: string;
+	/** Tooltip heading of the example chart's markers 1 and 4. */
+	exampleAlertSent: string;
+	/** Screen-reader summary of the example readings. Tokens: {label}, {count}, {min}, {max}, {latest}. */
+	exampleSummary: string;
+	/** Read after the summary: how to move through the example readings. */
+	exampleKeyboardHint: string;
 	stepAlertBelow: string;
 	stepAlertBelowOrEqual: string;
 	stepAlertAbove: string;
@@ -156,6 +163,9 @@ const en: CwRuleConditionLabels = {
 	exampleResetLine: 'Reset value',
 	exampleZone: 'Alert zone',
 	exampleTime: 'Time',
+	exampleAlertSent: 'Alert sent',
+	exampleSummary: '{label}: {count} sample readings, lowest {min}, highest {max}.',
+	exampleKeyboardHint: 'Use the left and right arrow keys to move between readings.',
 	exampleAria:
 		'Example readings over time. The reading {when} and one alert is sent. It moves around the alert value without a new alert. Once it is {back} the rule resets. Later the reading {when} again and a new alert is sent.',
 	stepAlertBelow: 'Drops below {value}',
@@ -243,6 +253,9 @@ const ja: CwRuleConditionLabels = {
 	exampleResetLine: 'リセット値',
 	exampleZone: 'アラート範囲',
 	exampleTime: '時間',
+	exampleAlertSent: 'アラート送信',
+	exampleSummary: '{label}：サンプルの測定値 {count} 件、最低 {min}、最高 {max}。',
+	exampleKeyboardHint: '左右の矢印キーで測定値を移動できます。',
 	exampleAria:
 		'時間ごとの測定値の例。測定値が{when}とアラートを1回送信します。しきい値の近くで上下しても、新しいアラートは送信されません。測定値が{back}とルールがリセットされます。その後、測定値がふたたび{when}と新しいアラートを送信します。',
 	stepAlertBelow: '{value}を下回る',

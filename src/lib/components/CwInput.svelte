@@ -3,11 +3,19 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
 	import type { CwSize } from '../types/index.js';
+	import CwFieldStatusBar from './CwFieldStatusBar.svelte';
+	import {
+		CW_FIELD_STATUS_LABELS,
+		cwDescribedBy,
+		cwFieldStatus,
+		type CwFieldStatusLabels,
+		type CwFieldStatusProps
+	} from './cwFieldStatus.js';
 
 	type InputType = 'text' | 'numeric' | 'email' | 'password' | 'color' | 'devEui' | 'creditCard' | 'cardExpiry' | 'phone';
 	type NumericConstraint = number | string;
 
-	interface CwInputLabels {
+	interface CwInputLabels extends CwFieldStatusLabels {
 		clear: string;
 		showPassword: string;
 		hidePassword: string;
@@ -20,13 +28,14 @@
 		showPassword: 'Show password',
 		hidePassword: 'Hide password',
 		increase: 'Increase value',
-		decrease: 'Decrease value'
+		decrease: 'Decrease value',
+		...CW_FIELD_STATUS_LABELS
 	};
 
 	const DEFAULT_COLOR = '#000000';
 	const DEFAULT_NUMERIC_STEP = 1;
 
-	interface Props {
+	interface Props extends CwFieldStatusProps {
 		type?: InputType;
 		value?: string;
 		name?: string;
@@ -34,10 +43,8 @@
 		id?: string;
 		required?: boolean;
 		label?: string;
-		/** Helper text shown below the field. Replaced by `error` when set. */
+		/** Helper text shown below the field. */
 		hint?: string;
-		error?: string;
-		valid?: boolean;
 		disabled?: boolean;
 		readonly?: boolean;
 		/** Control size. Matches CwButton / CwDropdown heights. */
@@ -83,6 +90,7 @@
 		hint,
 		error,
 		valid = false,
+		info,
 		disabled = false,
 		readonly = false,
 		size = 'md',
@@ -116,10 +124,10 @@
 	const uid = $props.id();
 	const inputId = $derived(id ?? `${uid}-input`);
 	const text = $derived({ ...DEFAULT_LABELS, ...labels });
+	const status = $derived(cwFieldStatus({ error, valid, info }, text));
+	const statusId = `${uid}-status`;
 	const describedBy = $derived(
-		[ariaDescribedBy, error ? `${uid}-error` : hint ? `${uid}-hint` : undefined]
-			.filter(Boolean)
-			.join(' ') || undefined
+		cwDescribedBy(ariaDescribedBy, status && statusId, hint && `${uid}-hint`)
 	);
 	let inputRef = $state<HTMLInputElement | null>(null);
 	let showPassword = $state(false);
@@ -161,9 +169,6 @@
 		return Number.isFinite(parsed) ? parsed : undefined;
 	});
 
-	/** Whether a validation icon is rendered on the right */
-	const hasValidationIcon = $derived(!!error || (valid && !error));
-
 	/** Whether the clear button should show */
 	const showClear = $derived(clearable && !isColor && value.length > 0 && !disabled && !readonly);
 
@@ -174,7 +179,7 @@
 	const showNumericStepper = $derived(isNumeric);
 
 	/** Whether any non-stepper content occupies the right side */
-	const hasAuxiliaryRight = $derived(!!rightSlot || hasValidationIcon || showClear || showPasswordToggle);
+	const hasAuxiliaryRight = $derived(!!rightSlot || showClear || showPasswordToggle);
 
 	/** Whether _anything_ occupies the right side */
 	const hasRight = $derived(showNumericStepper || hasAuxiliaryRight);
@@ -383,8 +388,8 @@
 
 <div
 	class="cw-input cw-input--{size} {className}"
-	class:cw-input--error={!!error}
-	class:cw-input--valid={valid && !error}
+	class:cw-input--error={status?.tone === 'danger'}
+	class:cw-input--valid={status?.tone === 'success'}
 	class:cw-input--disabled={disabled}
 	class:cw-input--readonly={readonly}
 >
@@ -439,9 +444,23 @@
 			aria-valuetext={isNumeric && value ? value : undefined}
 		/>
 
-		<!-- Right-side content: clear button, user slot, validation icon -->
+		<!-- Right-side content: clear button, stepper, password toggle, user slot -->
 		{#if hasRight}
 			<span class="cw-input__slot cw-input__slot--right">
+				<!-- The clear button sits left of the stepper, so the stepper does not
+				     move when the first step makes the field non-empty. -->
+				{#if showClear}
+					<button
+						type="button"
+						class="cw-input__icon-button"
+						aria-label={text.clear}
+						onclick={clear}
+					>
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+						</svg>
+					</button>
+				{/if}
 				{#if showNumericStepper}
 					<span class="cw-input__stepper">
 						<button
@@ -472,18 +491,6 @@
 						</button>
 					</span>
 				{/if}
-				{#if showClear}
-					<button
-						type="button"
-						class="cw-input__icon-button"
-						aria-label={text.clear}
-						onclick={clear}
-					>
-						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-							<path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-						</svg>
-					</button>
-				{/if}
 				{#if showPasswordToggle}
 					<button
 						type="button"
@@ -510,24 +517,14 @@
 				{#if rightSlot}
 					{@render rightSlot()}
 				{/if}
-				{#if error}
-					<svg class="cw-input__icon cw-input__icon--error" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-						<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" />
-						<path d="M6 6l4 4M10 6l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-					</svg>
-				{:else if valid}
-					<svg class="cw-input__icon cw-input__icon--valid" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-						<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" />
-						<path d="M5.5 8l2 2 3.5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-					</svg>
-				{/if}
 			</span>
 		{/if}
+
+		<!-- After the field (and its buttons), so it comes after them in the tab order. -->
+		<CwFieldStatusBar {status} id={statusId} {size} />
 	</div>
 
-	{#if error}
-		<p class="cw-input__message cw-input__message--error" id="{uid}-error">{error}</p>
-	{:else if hint}
+	{#if hint}
 		<p class="cw-input__message" id="{uid}-hint">{hint}</p>
 	{/if}
 </div>
@@ -574,7 +571,7 @@
 	.cw-input__field {
 		width: 100%;
 		min-height: var(--_h);
-		padding: 0 var(--_px);
+		padding: 0 var(--_px) 0 var(--cw-field-status-start);
 		font-family: var(--cw-font-family);
 		font-size: var(--_fs);
 		color: var(--cw-control-text);
@@ -591,7 +588,7 @@
 	}
 
 	.cw-input__field[type='color'] {
-		padding: var(--cw-space-1);
+		padding: var(--cw-space-1) var(--cw-space-1) var(--cw-space-1) var(--cw-field-status-rail);
 		cursor: pointer;
 	}
 
@@ -614,7 +611,7 @@
 	}
 
 	.cw-input__field--has-left {
-		padding-left: var(--cw-space-10);
+		padding-left: calc(var(--cw-field-status-start) + 1.75rem);
 	}
 
 	.cw-input__field--has-right {
@@ -643,7 +640,7 @@
 	}
 
 	.cw-input__slot--left {
-		left: var(--cw-space-3);
+		left: calc(var(--cw-field-status-start) + 1px);
 	}
 
 	.cw-input__slot--right {
@@ -721,21 +718,6 @@
 	.cw-input__icon-button svg {
 		width: 1rem;
 		height: 1rem;
-	}
-
-	/* ── Validation icons ────────────────── */
-	.cw-input__icon {
-		width: 1rem;
-		height: 1rem;
-		flex-shrink: 0;
-	}
-
-	.cw-input__icon--error {
-		color: var(--cw-tone-danger-text);
-	}
-
-	.cw-input__icon--valid {
-		color: var(--cw-tone-success-text);
 	}
 
 	/* ── States ──────────────────────────── */

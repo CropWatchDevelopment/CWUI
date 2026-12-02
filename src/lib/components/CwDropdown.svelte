@@ -2,7 +2,15 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import type { CwSelectAction, CwSize } from '../types/index.js';
+	import CwFieldStatusBar from './CwFieldStatusBar.svelte';
 	import CwSelectActions from './CwSelectActions.svelte';
+	import {
+		CW_FIELD_STATUS_LABELS,
+		cwDescribedBy,
+		cwFieldStatus,
+		type CwFieldStatusLabels,
+		type CwFieldStatusProps
+	} from './cwFieldStatus.js';
 	import { activeIndexFor, filterBySearch, firstEnabledIndex } from './cwSelectSearch.js';
 
 	interface Option {
@@ -11,14 +19,14 @@
 		disabled?: boolean;
 	}
 
-	interface CwDropdownLabels {
+	interface CwDropdownLabels extends CwFieldStatusLabels {
 		/** Shown in the list when `options` is empty. */
 		empty: string;
 		/** Accessible label for the search field. Defaults to `searchPlaceholder`. */
 		search: string;
 	}
 
-	interface Props {
+	interface Props extends CwFieldStatusProps {
 		options: Option[];
 		value?: string;
 		name?: string;
@@ -28,9 +36,8 @@
 		placeholder?: string;
 		autocomplete?: HTMLInputAttributes['autocomplete'];
 		disabled?: boolean;
-		/** Helper text shown below the trigger. Replaced by `error` when set. */
+		/** Helper text shown below the trigger. */
 		hint?: string;
-		error?: string;
 		label?: string;
 		/** Accessible name when no visible `label` is rendered. */
 		ariaLabel?: string;
@@ -65,6 +72,8 @@
 		disabled = false,
 		hint,
 		error,
+		valid,
+		info,
 		label,
 		ariaLabel,
 		size = 'md',
@@ -80,8 +89,15 @@
 
 	const uid = $props.id();
 	const triggerId = $derived(id ?? `${uid}-trigger`);
-	const text = $derived({ empty: 'No options', search: searchPlaceholder, ...labels });
-	const describedBy = $derived(error ? `${uid}-error` : hint ? `${uid}-hint` : undefined);
+	const text = $derived({
+		empty: 'No options',
+		search: searchPlaceholder,
+		...CW_FIELD_STATUS_LABELS,
+		...labels
+	});
+	const status = $derived(cwFieldStatus({ error, valid, info }, text));
+	const statusId = `${uid}-status`;
+	const describedBy = $derived(cwDescribedBy(status && statusId, hint && `${uid}-hint`));
 
 	let open = $state(false);
 	let rootRef = $state<HTMLDivElement | null>(null);
@@ -331,7 +347,8 @@
 <div
 	bind:this={rootRef}
 	class="cw-dropdown cw-dropdown--{size} {className}"
-	class:cw-dropdown--error={!!error}
+	class:cw-dropdown--error={status?.tone === 'danger'}
+	class:cw-dropdown--valid={status?.tone === 'success'}
 	class:cw-dropdown--disabled={disabled}
 >
 	{#if label}
@@ -390,6 +407,8 @@
 				<CwSelectActions {actions} content={rightSlot} {size} onengage={() => close()} />
 			</span>
 		{/if}
+		<!-- Beside the trigger, not in it: a button cannot contain a button. -->
+		<CwFieldStatusBar {status} id={statusId} {size} />
 	</div>
 
 	{#if open}
@@ -456,9 +475,7 @@
 		</div>
 	{/if}
 
-	{#if error}
-		<p class="cw-dropdown__message cw-dropdown__message--error" id="{uid}-error">{error}</p>
-	{:else if hint}
+	{#if hint}
 		<p class="cw-dropdown__message" id="{uid}-hint">{hint}</p>
 	{/if}
 </div>
@@ -520,7 +537,7 @@
 		gap: var(--cw-space-2);
 		width: 100%;
 		min-height: var(--_h);
-		padding: 0 var(--_px);
+		padding: 0 var(--_px) 0 var(--cw-field-status-start);
 		font-family: var(--cw-font-family);
 		font-size: var(--_fs);
 		color: var(--cw-control-text);
@@ -684,6 +701,11 @@
 		border-color: var(--cw-tone-danger-border);
 	}
 
+	.cw-dropdown--valid .cw-dropdown__trigger,
+	.cw-dropdown--valid .cw-dropdown__trigger:hover:not(:disabled) {
+		border-color: var(--cw-tone-success-border);
+	}
+
 	.cw-dropdown--disabled .cw-dropdown__trigger {
 		color: var(--cw-text-disabled);
 		background-color: var(--cw-control-bg-readonly);
@@ -699,9 +721,5 @@
 		margin: 0;
 		font-size: var(--cw-text-xs);
 		color: var(--cw-text-muted);
-	}
-
-	.cw-dropdown__message--error {
-		color: var(--cw-tone-danger-text);
 	}
 </style>

@@ -105,6 +105,20 @@
 </p>
 
 <section class="demo-section">
+	<h3>Status bar</h3>
+	<p class="demo-hint">
+		The same status bar as CwInput: red for <code>error</code>, green for <code>valid</code> (with
+		<code>true</code> or its own message), blue for <code>info</code>. Hover the bar, or tap it on a
+		phone, for the message. An error flashes the side red when it first appears.
+	</p>
+	<div class="demo-grid">
+		<CwDropdown {options} label="Error" error="Choose a site to continue" />
+		<CwDropdown {options} label="Valid" value={options[0].value} valid />
+		<CwDropdown {options} label="Info" value={options[1].value} info="Readings are filtered to this site" />
+	</div>
+</section>
+
+<section class="demo-section">
 	<h3>Basics</h3>
 	<div class="demo-grid">
 		<CwDropdown

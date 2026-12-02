@@ -56,6 +56,20 @@
 </p>
 
 <section class="demo-section">
+	<h3>Status bar</h3>
+	<p class="demo-hint">
+		The same status bar as CwInput: red for <code>error</code>, green for <code>valid</code> (with
+		<code>true</code> or its own message), blue for <code>info</code>. Hover the bar, or tap it on a
+		phone, for the message. An error flashes the side red when it first appears.
+	</p>
+	<div class="demo-grid">
+		<CwDateTimeRangePicker label="Error" error="Choose a report period" />
+		<CwDateTimeRangePicker label="Valid" value={{ date: today }} valid />
+		<CwDateTimeRangePicker label="Info" value={{ date: today }} info="Reports use the location's time zone" />
+	</div>
+</section>
+
+<section class="demo-section">
 	<h3>Modes and granularity</h3>
 	<div class="demo-grid">
 		<div class="demo-picker">

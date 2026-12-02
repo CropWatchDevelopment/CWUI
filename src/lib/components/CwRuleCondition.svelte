@@ -18,6 +18,8 @@
 	import CwDropdown from './CwDropdown.svelte';
 	import CwHelp from './CwHelp.svelte';
 	import CwInput from './CwInput.svelte';
+	import CwNotice from './CwNotice.svelte';
+	import CwSegmentedControl from './CwSegmentedControl.svelte';
 	import RuleExample from './alert-points/RuleExample.svelte';
 	import {
 		CW_RULE_CONDITIONS,
@@ -123,7 +125,10 @@
 		greaterThanOrEqual: 'opAboveOrEqual',
 		equals: 'opEquals'
 	} as const;
-	const UNITS: CwRuleUnit[] = ['C', 'F'];
+	const UNIT_OPTIONS = [
+		{ label: '°C', value: 'C' },
+		{ label: '°F', value: 'F' }
+	] satisfies { label: string; value: CwRuleUnit }[];
 
 	const uid = $props.id();
 	const baseId = $derived(id ?? uid);
@@ -412,19 +417,25 @@
 		const condition = point.condition as DirectionalCondition;
 		const amount = shownNumber(point, 'value');
 		const reset = shownNumber(point, 'reset');
-		const alertValue = amount === null ? '' : withUnit(amount);
-		const resetValue = reset === null ? '' : withUnit(reset);
+		if (amount === null || reset === null) return null;
+		const alertValue = withUnit(amount);
+		const resetValue = withUnit(reset);
 		const alertTitle = fillRuleText(l[STEP_ALERT[condition]], { value: alertValue });
 		return {
 			direction: ruleDirection(condition) as 'below' | 'above',
+			alert: amount,
+			reset,
+			readingName: readingName?.trim() || l.summaryReading,
+			unit: unitText,
+			locale,
 			title: l.exampleTitle,
 			note: l.exampleNote,
 			alertLine: l.exampleAlertLine,
-			alertValue,
 			resetLine: l.exampleResetLine,
-			resetValue,
 			zone: l.exampleZone,
-			time: l.exampleTime,
+			alertSent: l.exampleAlertSent,
+			summary: l.exampleSummary,
+			keyboardHint: l.exampleKeyboardHint,
 			aria: fillRuleText(l.exampleAria, {
 				when: plain(phrase(l[WHEN[condition]], amount)),
 				back: plain(phrase(l[BACK[condition]], reset))
@@ -447,19 +458,14 @@
 
 {#snippet unitSlot(withSwitch: boolean)}
 	{#if temperature && withSwitch}
-		<span class="cw-rule-condition__units" role="group" aria-label={l.unitLabel}>
-			{#each UNITS as option (option)}
-				<button
-					type="button"
-					class="cw-rule-condition__unit-button"
-					class:cw-rule-condition__unit-button--on={shownUnit === option}
-					aria-pressed={shownUnit === option}
-					onclick={() => chooseUnit(option)}
-				>
-					°{option}
-				</button>
-			{/each}
-		</span>
+		<CwSegmentedControl
+			inset
+			size="sm"
+			label={l.unitLabel}
+			options={UNIT_OPTIONS}
+			value={shownUnit}
+			onchange={chooseUnit}
+		/>
 	{:else if unitText}
 		<span class="cw-rule-condition__unit">{unitText}</span>
 	{/if}
@@ -512,29 +518,30 @@
 
 {#snippet summaryPanel()}
 	<!-- While a value is typed wrongly, its error says what to do: no sentence then. -->
-	<p
+	<CwNotice
 		class="cw-rule-condition__summary"
-		class:cw-rule-condition__summary--empty={!summary}
+		role="status"
+		muted={!summary}
 		hidden={!summary && !unfinished}
 	>
-		<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-			<path
-				d="M10 3a4.5 4.5 0 0 0-4.5 4.5c0 3.5-1.5 4.75-1.5 4.75h12s-1.5-1.25-1.5-4.75A4.5 4.5 0 0 0 10 3zM8.25 15.25a1.9 1.9 0 0 0 3.5 0"
-				stroke="currentColor"
-				stroke-width="1.5"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			/>
-		</svg>
-		<span aria-live="polite">
-			{#if summary}
-				{#each summary as part, index (index)}{#if part.strong}<strong>{part.text}</strong
-						>{:else}{part.text}{/if}{/each}
-			{:else}
-				{l.summaryEmpty}
-			{/if}
-		</span>
-	</p>
+		{#snippet icon()}
+			<svg viewBox="0 0 20 20" fill="none">
+				<path
+					d="M10 3a4.5 4.5 0 0 0-4.5 4.5c0 3.5-1.5 4.75-1.5 4.75h12s-1.5-1.25-1.5-4.75A4.5 4.5 0 0 0 10 3zM8.25 15.25a1.9 1.9 0 0 0 3.5 0"
+					stroke="currentColor"
+					stroke-width="1.5"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
+		{/snippet}
+		{#if summary}
+			{#each summary as part, index (index)}{#if part.strong}<strong>{part.text}</strong
+					>{:else}{part.text}{/if}{/each}
+		{:else}
+			{l.summaryEmpty}
+		{/if}
+	</CwNotice>
 {/snippet}
 
 <div class="cw-rule-condition {className}">
@@ -606,25 +613,19 @@
 			{/if}
 
 			{#if hasProblem(index, 'resetWrongSide')}
-				<div class="cw-rule-condition__warning" role="status">
-					<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-						<path
-							d="M10 3.5l7 12.5H3l7-12.5zM10 8.5v3.5M10 14.25v.25"
-							stroke="currentColor"
-							stroke-width="1.5"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						/>
-					</svg>
-					<div class="cw-rule-condition__warning-body">
-						<p>{wrongSideText(point)}</p>
-						{#if suggestion !== null}
-							<CwButton variant="secondary" size="sm" onclick={() => useSuggestion(point)}>
-								{fillRuleText(l.useSuggested, { value: withUnit(suggestion) })}
-							</CwButton>
-						{/if}
-					</div>
-				</div>
+				{#snippet useSuggestionButton()}
+					<CwButton variant="secondary" size="sm" onclick={() => useSuggestion(point)}>
+						{fillRuleText(l.useSuggested, { value: withUnit(suggestion ?? 0) })}
+					</CwButton>
+				{/snippet}
+				<CwNotice
+					tone="danger"
+					role="status"
+					class="cw-rule-condition__warning"
+					actions={suggestion !== null ? useSuggestionButton : undefined}
+				>
+					{wrongSideText(point)}
+				</CwNotice>
 			{/if}
 		</div>
 	{/each}
@@ -724,40 +725,6 @@
 		padding-right: 8.75rem;
 	}
 
-	.cw-rule-condition__units {
-		display: inline-flex;
-		gap: 2px;
-		padding: 2px;
-		/* CwInput's right side lets clicks through to the field; these are buttons. */
-		pointer-events: auto;
-		background-color: var(--cw-bg-surface-elevated);
-		border-radius: var(--cw-radius-md);
-	}
-
-	.cw-rule-condition__unit-button {
-		min-width: 2.125rem;
-		height: 1.625rem;
-		padding: 0 var(--cw-space-2);
-		font-family: var(--cw-font-family);
-		font-size: var(--cw-text-xs);
-		font-weight: var(--cw-font-semibold);
-		color: var(--cw-text-secondary);
-		background-color: transparent;
-		border: 0;
-		border-radius: var(--cw-radius-sm);
-		cursor: pointer;
-	}
-
-	.cw-rule-condition__unit-button--on {
-		color: var(--cw-text-inverse);
-		background-color: var(--cw-accent);
-	}
-
-	.cw-rule-condition__unit-button:focus-visible {
-		outline: 2px solid var(--cw-focus-ring-color);
-		outline-offset: 1px;
-	}
-
 	.cw-rule-condition__hint {
 		display: flex;
 		align-items: center;
@@ -774,77 +741,11 @@
 		color: var(--cw-status-online);
 	}
 
-	.cw-rule-condition__summary {
-		display: flex;
-		align-items: flex-start;
-		gap: var(--cw-space-3);
-		margin: 0;
-		padding: var(--cw-space-3) var(--cw-space-4);
-		font-size: var(--cw-text-sm);
-		line-height: var(--cw-leading-normal);
-		color: var(--cw-text-secondary);
-		background-color: var(--cw-bg-elevated);
-		border-radius: var(--cw-control-radius);
-	}
-
 	/* Beside the reset field it lines up with the field, not with its label. */
 	@container (min-width: 40rem) {
-		.cw-rule-condition__reset-row > .cw-rule-condition__summary {
+		.cw-rule-condition__reset-row > :global(.cw-rule-condition__summary) {
 			margin-top: calc(var(--cw-text-sm) * 1.5 + var(--cw-space-1));
 		}
-	}
-
-	.cw-rule-condition__summary--empty {
-		color: var(--cw-text-muted);
-	}
-
-	/* `display: flex` above would otherwise show a hidden one. */
-	.cw-rule-condition__summary[hidden] {
-		display: none;
-	}
-
-	.cw-rule-condition__summary svg {
-		flex-shrink: 0;
-		width: 1.25rem;
-		height: 1.25rem;
-		margin-top: 1px;
-	}
-
-	.cw-rule-condition__summary strong {
-		font-weight: var(--cw-font-semibold);
-		color: var(--cw-text-primary);
-	}
-
-	.cw-rule-condition__warning {
-		display: flex;
-		align-items: flex-start;
-		gap: var(--cw-space-3);
-		padding: var(--cw-space-3) var(--cw-space-4);
-		background-color: var(--cw-tone-danger-bg-subtle);
-		border: 1px solid var(--cw-tone-danger-border);
-		border-radius: var(--cw-control-radius);
-	}
-
-	.cw-rule-condition__warning svg {
-		flex-shrink: 0;
-		width: 1.25rem;
-		height: 1.25rem;
-		margin-top: 1px;
-		color: var(--cw-tone-danger-text);
-	}
-
-	.cw-rule-condition__warning-body {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.625rem;
-	}
-
-	.cw-rule-condition__warning p {
-		margin: 0;
-		font-size: var(--cw-text-sm);
-		line-height: var(--cw-leading-normal);
-		color: var(--cw-text-primary);
 	}
 
 	.cw-rule-condition__or {

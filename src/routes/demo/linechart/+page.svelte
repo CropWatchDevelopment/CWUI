@@ -51,6 +51,38 @@
 		}
 	];
 
+	/* Coloured thresholds, a shaded zone and numbered markers. */
+	const zoneData = genPrimary(48, 4, 5);
+	const zoneThresholds: CwLineChartThreshold[] = [
+		{
+			id: 'frost',
+			name: 'Frost alert',
+			value: 2,
+			color: 'var(--cw-danger-500)',
+			zone: 'below',
+			zoneLabel: 'Frost risk'
+		},
+		{ id: 'clear', name: 'All clear', value: 5, color: 'var(--cw-info-500)' }
+	];
+	const lowest = zoneData.reduce((low, point) => (point.value < low.value ? point : low), zoneData[0]);
+	const zoneMarkers: CwLineChartAlertPoint[] = [
+		{ id: 'low', timestamp: lowest.timestamp, value: lowest.value, label: '1', severity: 'critical', message: 'Lowest reading of the night' },
+		{ id: 'end', timestamp: zoneData[47].timestamp, value: zoneData[47].value, label: '2', severity: 'info', message: 'Last reading' }
+	];
+	const zoneExample = `<CwLineChart
+\tdata={readings}
+\tthresholds={[
+\t\t{ id: 'frost', name: 'Frost alert', value: 2, color: 'var(--cw-danger-500)', zone: 'below', zoneLabel: 'Frost risk' },
+\t\t{ id: 'clear', name: 'All clear', value: 5, color: 'var(--cw-info-500)' }
+\t]}
+\talertPoints={[
+\t\t{ id: 'low', timestamp, value, label: '1', severity: 'critical', message: 'Lowest reading of the night' },
+\t\t{ id: 'end', timestamp, value, label: '2', severity: 'info', message: 'Last reading' }
+\t]}
+\tprimaryLabel="Temperature"
+\tprimaryUnit="°C"
+/>`;
+
 	const soilTemp = genPrimary(40, 18, 4);
 	const soilMoisture = genPrimary(40, 35, 12);
 	const soilEc = genPrimary(40, 1.2, 0.5);
@@ -106,6 +138,25 @@
 		height={350}
 	/>
 	<DemoCodeExample code={singleSeriesExample} title="Single-series example" />
+</section>
+
+<section class="demo-section">
+	<h3>Coloured thresholds, a shaded zone and numbered markers</h3>
+	<p class="demo-note">
+		A threshold with its own <code>color</code> gets its own legend entry; <code>zone</code> shades the side
+		where readings are out of bounds, with an optional <code>zoneLabel</code>. A marker's <code>label</code>
+		replaces the "!" (CwRuleCondition numbers its example this way), and the <code>info</code> and
+		<code>neutral</code> severities mark things that are not alerts.
+	</p>
+	<CwLineChart
+		data={zoneData}
+		thresholds={zoneThresholds}
+		alertPoints={zoneMarkers}
+		primaryLabel="Temperature"
+		primaryUnit="°C"
+		height={320}
+	/>
+	<DemoCodeExample code={zoneExample} title="Zone and numbered markers example" />
 </section>
 
 <section class="demo-section">

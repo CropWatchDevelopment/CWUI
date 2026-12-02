@@ -16,6 +16,8 @@
 	import CwButton from './CwButton.svelte';
 	import CwDropdown from './CwDropdown.svelte';
 	import CwInput from './CwInput.svelte';
+	import CwNotice from './CwNotice.svelte';
+	import CwSegmentedControl from './CwSegmentedControl.svelte';
 	import CwTooltip from './CwTooltip.svelte';
 	import {
 		alertLevelBand,
@@ -87,7 +89,10 @@
 		range: 'bandBetween',
 		equals: 'bandEquals'
 	} as const;
-	const UNITS: CwRuleUnit[] = ['C', 'F'];
+	const UNIT_OPTIONS = [
+		{ label: '°C', value: 'C' },
+		{ label: '°F', value: 'F' }
+	] satisfies { label: string; value: CwRuleUnit }[];
 
 	const uid = $props.id();
 	const baseId = $derived(id ?? uid);
@@ -278,19 +283,13 @@
 			<figcaption class="cw-alert-levels__preview-head">
 				<span class="cw-alert-levels__preview-title">{l.previewTitle}</span>
 				{#if temperature}
-					<span class="cw-alert-levels__units" role="group" aria-label={l.unitLabel}>
-						{#each UNITS as option (option)}
-							<button
-								type="button"
-								class="cw-alert-levels__unit-button"
-								class:cw-alert-levels__unit-button--on={shownUnit === option}
-								aria-pressed={shownUnit === option}
-								onclick={() => chooseUnit(option)}
-							>
-								°{option}
-							</button>
-						{/each}
-					</span>
+					<CwSegmentedControl
+						size="sm"
+						label={l.unitLabel}
+						options={UNIT_OPTIONS}
+						value={shownUnit}
+						onchange={chooseUnit}
+					/>
 				{/if}
 			</figcaption>
 
@@ -456,16 +455,18 @@
 		</div>
 
 		{#if overlaps.length > 0}
-			<ul class="cw-alert-levels__notes" role="status">
-				{#each overlaps as [first, second] (`${first}-${second}`)}
-					<li>
-						{fillRuleText(l.overlapNote, {
-							first: nameOf(points[first], first),
-							second: nameOf(points[second], second)
-						})}
-					</li>
-				{/each}
-			</ul>
+			<CwNotice tone="warning" role="status" class="cw-alert-levels__notes">
+				<ul class="cw-alert-levels__note-list">
+					{#each overlaps as [first, second] (`${first}-${second}`)}
+						<li>
+							{fillRuleText(l.overlapNote, {
+								first: nameOf(points[first], first),
+								second: nameOf(points[second], second)
+							})}
+						</li>
+					{/each}
+				</ul>
+			</CwNotice>
 		{/if}
 	{:else}
 		<div class="cw-alert-levels__empty">
@@ -524,39 +525,6 @@
 		margin: 0;
 		font-size: var(--cw-text-sm);
 		color: var(--cw-text-muted);
-	}
-
-	.cw-alert-levels__units {
-		display: inline-flex;
-		gap: 2px;
-		padding: 2px;
-		background-color: var(--cw-bg-surface-elevated);
-		border: 1px solid var(--cw-border-muted);
-		border-radius: var(--cw-radius-md);
-	}
-
-	.cw-alert-levels__unit-button {
-		min-width: 2.125rem;
-		height: 1.625rem;
-		padding: 0 var(--cw-space-2);
-		font-family: var(--cw-font-family);
-		font-size: var(--cw-text-xs);
-		font-weight: var(--cw-font-semibold);
-		color: var(--cw-text-secondary);
-		background-color: transparent;
-		border: 0;
-		border-radius: var(--cw-radius-sm);
-		cursor: pointer;
-	}
-
-	.cw-alert-levels__unit-button--on {
-		color: var(--cw-text-inverse);
-		background-color: var(--cw-accent);
-	}
-
-	.cw-alert-levels__unit-button:focus-visible {
-		outline: 2px solid var(--cw-focus-ring-color);
-		outline-offset: 1px;
 	}
 
 	.cw-alert-levels__scale {
@@ -778,20 +746,14 @@
 		color: var(--cw-tone-danger-text);
 	}
 
-	/* ── Notes, empty state, add ─────────── */
-	.cw-alert-levels__notes {
+	/* ── Overlap note, empty state, add ─── */
+	.cw-alert-levels__note-list {
 		display: flex;
 		flex-direction: column;
 		gap: var(--cw-space-1);
 		margin: 0;
-		padding: var(--cw-space-3) var(--cw-space-4);
-		font-size: var(--cw-text-sm);
-		line-height: var(--cw-leading-normal);
-		color: var(--cw-text-primary);
+		padding: 0;
 		list-style: none;
-		background-color: var(--cw-tone-warning-bg-subtle, var(--cw-bg-elevated));
-		border: 1px solid var(--cw-tone-warning-border, var(--cw-border-default));
-		border-radius: var(--cw-control-radius);
 	}
 
 	.cw-alert-levels__empty {

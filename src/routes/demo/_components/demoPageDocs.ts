@@ -557,7 +557,7 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				name: 'alertPoints',
 				type: 'CwLineChartAlertPoint[]',
 				description:
-					'Optional standalone alert markers. Use this when alerts are managed separately from the main data series.',
+					'Optional standalone alert markers. Use this when alerts are managed separately from the main data series. `label` draws one or two characters in the marker instead of "!"; `severity` is `warning` (default) or `critical` for alerts, `info` (blue) or `neutral` (outline) for events that are not alerts.',
 				defaultValue: '[]'
 			},
 			{
@@ -577,7 +577,7 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				name: 'thresholds',
 				type: 'CwLineChartThreshold[]',
 				description:
-					'Named threshold lines drawn on the primary axis. Hovering near a line shows its name and value in the tooltip.',
+					'Named threshold lines drawn on the primary axis. Hovering near a line shows its name and value in the tooltip. Optional per line: `color` (its own colour and legend entry), `zone` (`above` or `below`: shades the out-of-bounds side) and `zoneLabel` (text in that zone).',
 				defaultValue: '[]'
 			},
 			{
@@ -1260,7 +1260,23 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				description: 'Prevents opening the list or changing the value.',
 				defaultValue: 'false'
 			},
-			{ name: 'error', type: 'string', description: 'Validation message rendered below the field.' },
+			{
+				name: 'error',
+				type: 'string',
+				description:
+					'What is wrong with the value: red status bar inside the left edge, the message in its tooltip (hover, or tap on a phone), a red flash when it first appears, and `aria-invalid`.'
+			},
+			{
+				name: 'valid',
+				type: 'boolean | string',
+				description:
+					'Accepted value: green status bar. A string is the tooltip; `true` shows `labels.statusValid`. Ignored while `error` is set.'
+			},
+			{
+				name: 'info',
+				type: 'string',
+				description: 'A note about the value: blue status bar with the note in its tooltip. Ignored while `error` or `valid` is set.'
+			},
 			{ name: 'onchange', type: '(value: string) => void', description: 'Called when the selected value changes.' },
 			{
 				name: 'name / autocomplete',
@@ -1276,7 +1292,7 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				name: "hint",
 				type: "string",
-				description: "Helper text under the field. Replaced by `error` when both are set."
+				description: "Helper text under the field. Stays when a status shows."
 			},
 			{
 				name: "labels",
@@ -1436,7 +1452,23 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				description: 'Prevents opening the list, removing chips, or changing the value.',
 				defaultValue: 'false'
 			},
-			{ name: 'error', type: 'string', description: 'Validation message rendered below the field.' },
+			{
+				name: 'error',
+				type: 'string',
+				description:
+					'What is wrong with the value: red status bar inside the left edge, the message in its tooltip (hover, or tap on a phone), a red flash when it first appears, and `aria-invalid`.'
+			},
+			{
+				name: 'valid',
+				type: 'boolean | string',
+				description:
+					'Accepted value: green status bar. A string is the tooltip; `true` shows `labels.statusValid`. Ignored while `error` is set.'
+			},
+			{
+				name: 'info',
+				type: 'string',
+				description: 'A note about the value: blue status bar with the note in its tooltip. Ignored while `error` or `valid` is set.'
+			},
 			{
 				name: 'onchange',
 				type: '(value: Array<{ id: string; label: string }>) => void',
@@ -1456,7 +1488,7 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				name: "hint",
 				type: "string",
-				description: "Helper text under the field. Replaced by `error` when both are set."
+				description: "Helper text under the field. Stays when a status shows."
 			},
 			{
 				name: "labels",
@@ -1790,12 +1822,24 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				name: "hint",
 				type: "string",
-				description: "Helper text under the field. Replaced by `error` when both are set."
+				description: "Helper text under the field. Stays when a status shows."
 			},
 			{
-				name: "error",
-				type: "string",
-				description: "Error message under the field. Sets `aria-invalid` and links the text with `aria-describedby`."
+				name: 'error',
+				type: 'string',
+				description:
+					'What is wrong with the value: red status bar inside the left edge, the message in its tooltip (hover, or tap on a phone), a red flash when it first appears, and `aria-invalid`.'
+			},
+			{
+				name: 'valid',
+				type: 'boolean | string',
+				description:
+					'Accepted value: green status bar. A string is the tooltip; `true` shows `labels.statusValid`. Ignored while `error` is set.'
+			},
+			{
+				name: 'info',
+				type: 'string',
+				description: 'A note about the value: blue status bar with the note in its tooltip. Ignored while `error` or `valid` is set.'
 			},
 			{
 				name: "labels",
@@ -1872,7 +1916,7 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				title: 'Use validation props for field-level feedback',
 				description:
-					'`error` and `valid` control the right-side validation icon and the helper message under the field.'
+					'`error`, `valid` and `info` colour the status bar inside the left edge (red, green, blue). Hovering the bar, or tapping it on a touch screen, shows the message in a CwTooltip. An error flashes the side of the field red when it first appears. `hint` stays under the field.'
 			},
 			{
 				title: 'Reach for slots before custom wrappers',
@@ -1895,12 +1939,23 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			},
 			{ name: 'label', type: 'string', description: 'Field label text.' },
 			{ name: 'placeholder', type: 'string', description: 'Prompt shown when the field is empty.' },
-			{ name: 'error', type: 'string', description: 'Validation message shown under the field.' },
+			{
+				name: 'error',
+				type: 'string',
+				description:
+					'What is wrong with the value: red status bar, the message in its tooltip, a red flash when it first appears, and `aria-invalid`.'
+			},
 			{
 				name: 'valid',
-				type: 'boolean',
-				description: 'Shows the success state when there is no error.',
+				type: 'boolean | string',
+				description:
+					'Accepted value: green status bar. A string is the tooltip; `true` shows `labels.statusValid`. Ignored while `error` is set.',
 				defaultValue: 'false'
+			},
+			{
+				name: 'info',
+				type: 'string',
+				description: 'A note about the value: blue status bar with the note in its tooltip. Ignored while `error` or `valid` is set.'
 			},
 			{
 				name: 'disabled',
@@ -1944,7 +1999,7 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				name: "hint",
 				type: "string",
-				description: "Helper text under the field. Replaced by `error` when both are set."
+				description: "Helper text under the field. Stays when a status shows."
 			},
 			{
 				name: "required",
@@ -3004,6 +3059,14 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				description: 'Tooltip color theme.',
 				defaultValue: 'info'
 			},
+			{
+				name: 'open',
+				type: 'boolean',
+				description:
+					'Bindable. Keeps the bubble shown without hover or focus; toggle it from the trigger\'s click so a tap opens it on a touch screen. Escape or a press outside the trigger sets it back to `false`.',
+				defaultValue: 'false'
+			},
+			{ name: 'id', type: 'string', description: 'id of the bubble, for an `aria-describedby` outside the tooltip. Generated when left out.' },
 			{ name: 'children', type: 'Snippet', description: 'Wrapped trigger content.', required: true },
 			{
 				name: 'class',
@@ -3125,6 +3188,105 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				title: 'A reading that is not a temperature',
 				description: 'Its unit is shown and the numbers are stored as typed.',
 				code: `<CwRuleCondition bind:value={condition} readingName="Humidity" temperature={false} unit="%" />`
+			}
+		]
+	},
+	'/demo/notice': {
+		summary:
+			'CwNotice is a message panel inside a form or card: a note, information, success, a warning or a problem. It is how a form explains itself in place, where a toast would vanish and a dialog would interrupt.',
+		steps: [
+			{
+				title: 'Pick the tone for what it says',
+				description:
+					'`neutral` for a note or a sentence that describes the form, `info` for something worth knowing, `success` when something worked, `warning` when something may be wrong, `danger` when it has to be fixed.'
+			},
+			{
+				title: 'Put the fix in `actions`',
+				description:
+					'A button that solves the problem goes under the text, for example "Use 28 °C" under a reset value on the wrong side.'
+			},
+			{
+				title: 'Announce it when it matters',
+				description:
+					'`role="status"` makes a screen reader read it when it appears or its text changes, without interrupting. Keep `alert` for what cannot wait. A status that comes and goes can stay on the page with `hidden`.'
+			}
+		],
+		apiRows: [
+			{ name: 'children', type: 'Snippet', description: 'The message. `<strong>` stands out; a `<ul>` lists several points. A notice with only a `title` needs none.' },
+			{ name: 'title', type: 'string', description: 'A short heading in bold above the text ("Fix these before saving").' },
+			{
+				name: 'tone',
+				type: "'neutral' | 'info' | 'success' | 'warning' | 'danger'",
+				description: 'Colour and built-in icon. `neutral` has no icon unless you give one.',
+				defaultValue: "'neutral'"
+			},
+			{ name: 'icon', type: 'Snippet | false', description: 'Your own icon (an inline SVG), or `false` for none.' },
+			{ name: 'actions', type: 'Snippet', description: 'Buttons or links under the text.' },
+			{ name: 'muted', type: 'boolean', description: 'Quieter text, for a placeholder until there is something to say.', defaultValue: 'false' },
+			{ name: 'role', type: "'status' | 'alert'", description: 'Announce it when it appears or changes: politely (`status`) or at once (`alert`).' },
+			{ name: 'hidden', type: 'boolean', description: 'Kept on the page but not shown.', defaultValue: 'false' },
+			{ name: 'id / class', type: 'string', description: 'On the panel.' },
+			{ name: '…attributes', type: 'HTMLAttributes', description: 'Anything else (`aria-live`, `data-*`) goes on the panel. `title` is the heading, never a native tooltip.' }
+		],
+		examples: [
+			{
+				title: 'A problem with its fix',
+				description: 'The button under the text solves it.',
+				code: `<CwNotice tone="danger" role="status">
+\t35 °C is inside the alert zone. The reset value must be below 30 °C.
+\t{#snippet actions()}
+\t\t<CwButton variant="secondary" size="sm" onclick={useSuggestion}>Use 28 °C</CwButton>
+\t{/snippet}
+</CwNotice>`
+			}
+		]
+	},
+	'/demo/segmented-control': {
+		summary:
+			'CwSegmentedControl is a short row of buttons that picks one of a few options, such as °C / °F or 24 h / 7 days. Use it when every option fits on one line and switching is instant; use CwDropdown for longer lists.',
+		steps: [
+			{
+				title: 'Name the group',
+				description: '`label` is what screen readers call the group ("Unit"). Each button says whether it is pressed.'
+			},
+			{
+				title: 'Give symbols a spoken name',
+				description: 'A short label such as "°F" reads better with `ariaLabel: "Fahrenheit"`.'
+			},
+			{
+				title: 'Pick the size, and fill on phones',
+				description:
+					"`size` matches the controls next to it. On a phone, `fill` spreads the options across the width. In a CwInput's `rightSlot` use `inset` and `size=\"sm\"`, and give the field's text enough right padding to clear it."
+			}
+		],
+		apiRows: [
+			{ name: 'options', type: 'CwSegmentedOption<T>[]', description: 'The choices: `label`, `value`, and optional `ariaLabel` and `disabled`.', required: true },
+			{ name: 'label', type: 'string', description: 'Name of the group for screen readers.', required: true },
+			{ name: 'value', type: 'T extends string', description: 'The chosen option. Bindable.' },
+			{ name: 'onchange', type: '(value: T) => void', description: 'Called with the new value when another option is pressed.' },
+			{
+				name: 'size',
+				type: "'sm' | 'md' | 'lg'",
+				description: 'Outer height 2rem, 2.5rem or 3rem: the height of a CwButton or CwInput of the same size.',
+				defaultValue: "'md'"
+			},
+			{ name: 'fill', type: 'boolean', description: 'Full width, the options in equal columns. For phones.', defaultValue: 'false' },
+			{ name: 'inset', type: 'boolean', description: 'Sits inside another control: no border of its own. Use `size="sm"` in a CwInput\'s `rightSlot`.', defaultValue: 'false' },
+			{ name: 'disabled', type: 'boolean', description: 'Disables every option.', defaultValue: 'false' },
+			{ name: 'id / class', type: 'string', description: 'On the group.' }
+		],
+		examples: [
+			{
+				title: 'A unit switch',
+				description: 'Bind the value; the options are plain data.',
+				code: `<CwSegmentedControl
+\tlabel="Unit"
+\toptions={[
+\t\t{ label: '°C', value: 'C', ariaLabel: 'Celsius' },
+\t\t{ label: '°F', value: 'F', ariaLabel: 'Fahrenheit' }
+\t]}
+\tbind:value={unit}
+/>`
 			}
 		]
 	},
@@ -3587,12 +3749,24 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				name: "hint",
 				type: "string",
-				description: "Helper text under the field. Replaced by `error` when both are set."
+				description: "Helper text under the field. Stays when a status shows."
 			},
 			{
-				name: "error",
-				type: "string",
-				description: "Error message under the field. Sets `aria-invalid` and links the text with `aria-describedby`."
+				name: 'error',
+				type: 'string',
+				description:
+					'What is wrong with the value: red status bar inside the left edge, the message in its tooltip (hover, or tap on a phone), a red flash when it first appears, and `aria-invalid`.'
+			},
+			{
+				name: 'valid',
+				type: 'boolean | string',
+				description:
+					'Accepted value: green status bar. A string is the tooltip; `true` shows `labels.statusValid`. Ignored while `error` is set.'
+			},
+			{
+				name: 'info',
+				type: 'string',
+				description: 'A note about the value: blue status bar with the note in its tooltip. Ignored while `error` or `valid` is set.'
 			},
 			{
 				name: "required",
@@ -3698,7 +3872,19 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				name: 'error',
 				type: 'string',
-				description: 'Optional validation message rendered below the picker.'
+				description:
+					'What is wrong with the value: red status bar inside the left edge, the message in its tooltip (hover, or tap on a phone), a red flash when it first appears, and `aria-invalid`.'
+			},
+			{
+				name: 'valid',
+				type: 'boolean | string',
+				description:
+					'Accepted value: green status bar. A string is the tooltip; `true` shows `labels.statusValid`. Ignored while `error` is set.'
+			},
+			{
+				name: 'info',
+				type: 'string',
+				description: 'A note about the value: blue status bar with the note in its tooltip. Ignored while `error` or `valid` is set.'
 			},
 			{
 				name: 'name / required',
@@ -5003,261 +5189,135 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				}
 			]
 		},
-		'/demo/alert-points': {
-			summary:
-				'CwAlertPointsEditor is a number-line editor for threshold rules. It keeps the center point anchored, lets users add exact points, open-ended thresholds, and ranges, and keeps the bound values normalized in Celsius while the selected unit stays visual-only.',
+	'/demo/alert-points': {
+		summary:
+			'Alert points are the limits a rule alerts on and the levels a report marks. CropWatch edits them with two controls that bind the same `CwAlertPointsValue`: `CwRuleCondition` on the rule form and `CwAlertLevels` on the report form. The older number-line editor, `CwAlertPointsEditor`, is no longer used by CropWatch and stays for older code.',
 		steps: [
 			{
-				title: 'Treat the bound value as editable form state',
+				title: 'Rules: one CwRuleCondition per reading',
 				description:
-					'Numeric fields stay as strings while the user types so partial negatives and decimals do not get wiped out mid-edit.'
+					'Pass the reading picker as the `reading` snippet and the reading name as `readingName`. Conditions on different readings must all be true at the same moment (AND). Two limits on one reading, too cold or too hot, go in one condition and either one alerts.'
 			},
 			{
-				title: 'Route built-in copy through the `text` prop',
+				title: 'Reports: one CwAlertLevels',
 				description:
-					'Pass labels, validation messages, preview sentences, and empty-state copy into `text` so your translation library controls every built-in string.'
+					'Named, coloured levels (below, between, above, equals) that mark readings in the report. With no levels it shows an empty state and the add button; levels are optional.'
 			},
 			{
-				title: 'Use the condition dropdown to decide the shape',
+				title: 'Check before saving',
 				description:
-					'`equals` draws a single point, `range` requires both `min` and `max`, and the less-than/greater-than variants render one-sided ranges.'
+					'`isRuleConditionValid(value)` refuses a missing alert value or reset, a reset on the alert side of the limit, and limits that overlap. `areAlertLevelsValid(value.points)` refuses a level without a name or value, and a "between" whose lower value is not below the upper one.'
 			},
 			{
-				title: 'Add an optional reset for hysteresis-aware rules',
+				title: 'Temperatures are stored in °C',
 				description:
-					'Every non-range condition exposes an optional `reset` input alongside the threshold value. The preview draws resets as the opposite side of the rule and warns when another alert rule fully covers the reset range.'
+					'For a temperature the °C / °F switch only changes what is shown; both controls store Celsius and set `unit` to `C`. Any other reading (`temperature={false}`) shows `unit` and is stored as typed.'
 			},
-				{
-					title: 'Normalize before you submit',
-					description:
-						'When you need a payload for storage or an API, convert the Celsius-backed `center`, `value`, `min`, `max`, and `reset` fields into numbers or `null`.'
-				},
 			{
-				title: 'Let the scale breathe around the center',
+				title: 'Moving off CwAlertPointsEditor',
 				description:
-					'The number line expands symmetrically around the configured center point so negative values always stay left and positive values stay right.'
+					'Saved values load unchanged, because all three controls bind `CwAlertPointsValue`. Use CwRuleCondition where a limit has a reset value, and CwAlertLevels where levels only mark readings.'
 			}
 		],
-		apiTitle: 'Props and bound value shape',
+		apiTitle: 'The shared value: CwAlertPointsValue',
 		apiNote:
-			'The component is intentionally optimized for editing. Numeric inputs are stored as strings inside the bound object.',
+			'All three alert point controls bind this object. Numbers stay strings while editing, so a half-typed "-" or "1." is not wiped out. Each control\'s own props are on its page: Rule Condition, Alert Levels.',
 		apiRows: [
-				{
-					name: 'value',
-					type: 'CwAlertPointsValue',
-					description:
-						'Bindable editor state containing the visual `unit`, the Celsius-backed `center`, and the editable `points[]` collection.'
-				},
-				{
-					name: 'text',
-					type: 'CwAlertPointsEditorText',
-					description:
-						'Optional copy overrides for labels, validation text, preview sentences, empty states, and condition labels. Dynamic fields accept formatter functions so an external translation library can interpolate counts, units, and lists.'
-				},
-				{
-					name: 'value.unit',
-					type: "'C' | 'F' | 'K'",
-					description: 'Visual-only unit rendered beside the center control and used in helper copy. The bound numeric fields remain in Celsius.'
-				},
-				{
-					name: 'value.center',
-					type: 'string',
-					description:
-						'Midpoint of the number line. Kept as a string while editing, stored in Celsius, and typically normalized to a number before saving.'
+			{
+				name: 'value',
+				type: 'CwAlertPointsValue',
+				description: 'Bindable state: `unit`, `center` and `points[]`. The same object works in every alert point control.'
+			},
+			{
+				name: 'value.unit',
+				type: "'C' | 'F' | 'K'",
+				description:
+					'CwRuleCondition and CwAlertLevels always store `C` (their °C / °F switch is display only). The legacy editor stores the unit it shows.'
+			},
+			{
+				name: 'value.center',
+				type: 'string',
+				description: 'Midpoint of the legacy editor\'s number line. The new controls keep whatever is there.'
 			},
 			{
 				name: 'value.points',
 				type: 'CwAlertPointRule[]',
 				description:
-					'Editable list of alert rules. Each rule includes `id`, `name`, `color`, `condition`, `value`, `min`, `max`, and an optional `reset`.'
+					'The limits (rules) or levels (reports). Each has `id`, `name`, `color`, `condition`, `value`, `min`, `max` and an optional `reset`.'
 			},
 			{
 				name: 'point.condition',
 				type: "'equals' | 'range' | 'lessThan' | 'lessThanOrEqual' | 'greaterThan' | 'greaterThanOrEqual'",
-				description: 'Controls whether the preview draws a point, a closed range, or a one-sided threshold.'
-			},
-			{
-				name: 'point.color',
-				type: 'string',
-				description: 'Hex colour used for the point or range and preserved in the bound output object.'
+				description:
+					'Rules use `equals` and the one-sided conditions (`range` cannot be saved in a rule). Levels also use `range`: between `min` and `max`.'
 			},
 			{
 				name: 'point.reset',
 				type: 'string (optional)',
 				description:
-					'Optional hysteresis threshold for downstream rule engines. Stored in Celsius like the other numeric fields and shown as the opposite reset range on the number line. Omit the field entirely on rules that do not need it — the editor will not add it.'
+					'Rules: the value the reading has to come back past before the rule can alert again. CwRuleCondition suggests one on the safe side for a temperature and refuses one on the alert side.'
 			},
 			{
-				name: 'onchange',
-				type: '(value: CwAlertPointsValue) => void',
-				description: 'Optional callback fired whenever the bound editor state changes.'
-			},
-			{
-				name: 'class',
+				name: 'point.name / point.color',
 				type: 'string',
-				description: 'Optional class hook applied to the outer wrapper.'
+				description: 'Levels: the label and colour that mark readings. Rules leave the name empty.'
+			},
+			{
+				name: 'isRuleConditionValid',
+				type: '(value: Pick<CwAlertPointsValue, \'points\'>) => boolean',
+				description: 'Whether a rule condition can be saved.'
+			},
+			{
+				name: 'areAlertLevelsValid',
+				type: '(points: readonly CwAlertPointRule[]) => boolean',
+				description: 'Whether report levels can be saved. No levels at all is valid.'
 			}
 		],
 		examples: [
 			{
-				title: 'Bind the editor state',
-				description: 'This is the minimal setup for interactive editing inside your own page or drawer.',
+				title: 'A rule form',
+				description: 'One CwRuleCondition per reading, with the reading picker inside it.',
+				code: `<script lang="ts">
+\timport { CwDropdown, CwRuleCondition, isRuleConditionValid } from '@cropwatchdevelopment/cwui';
+
+\tlet reading = $state('temperature_c');
+\tlet condition = $state({ unit: 'C', center: '0', points: [] });
+</script>
+
+<CwRuleCondition
+\tbind:value={condition}
+\treadingName="Temperature"
+\thelpHref="https://kb.cropwatch.io/en/software/setting-up-alert-rules#trigger-and-reset"
+>
+\t{#snippet reading()}
+\t\t<CwDropdown label="Reading" options={readings} bind:value={reading} required />
+\t{/snippet}
+</CwRuleCondition>
+<button disabled={!isRuleConditionValid(condition)}>Save</button>`
+			},
+			{
+				title: 'A report form',
+				description: 'CwAlertLevels starts empty; levels are optional.',
+				code: `<script lang="ts">
+\timport { areAlertLevelsValid, CwAlertLevels } from '@cropwatchdevelopment/cwui';
+
+\tlet levels = $state({ unit: 'C', center: '0', points: [] });
+</script>
+
+<CwAlertLevels bind:value={levels} />
+<button disabled={!areAlertLevelsValid(levels.points)}>Save</button>`
+			},
+			{
+				title: 'Legacy: the number-line editor',
+				description: 'Still exported for older code. New code should use the two controls above.',
 				code: `<script lang="ts">
 \timport { CwAlertPointsEditor } from '@cropwatchdevelopment/cwui';
 \timport type { CwAlertPointsValue } from '@cropwatchdevelopment/cwui';
 
-\tlet alertPoints = $state<CwAlertPointsValue>({
-\t\tunit: 'C',
-\t\tcenter: '0',
-\t\tpoints: []
-\t});
+\tlet alertPoints = $state<CwAlertPointsValue>({ unit: 'C', center: '0', points: [] });
 </script>
 
 <CwAlertPointsEditor bind:value={alertPoints} />`
-			},
-			{
-				title: 'Capture a hysteresis reset on a rule',
-				description:
-					'`reset` is optional, so existing payloads keep working. Add it to any non-range rule to record the value at which a downstream alarm engine should clear the alert.',
-				code: `<script lang="ts">
-\timport { CwAlertPointsEditor } from '@cropwatchdevelopment/cwui';
-\timport type { CwAlertPointsValue } from '@cropwatchdevelopment/cwui';
-
-\tlet alertPoints = $state<CwAlertPointsValue>({
-\t\tunit: 'C',
-\t\tcenter: '0',
-\t\tpoints: [
-\t\t\t{
-\t\t\t\tid: 'high-temp',
-\t\t\t\tname: 'High temp alarm',
-\t\t\t\tcolor: '#e35c8d',
-\t\t\t\tcondition: 'greaterThanOrEqual',
-\t\t\t\tvalue: '100',
-\t\t\t\tmin: '',
-\t\t\t\tmax: '',
-\t\t\t\treset: '22'  // alert clears once the value is at or below 22 °C
-\t\t\t}
-\t\t]
-\t});
-</script>
-
-<CwAlertPointsEditor bind:value={alertPoints} />`
-			},
-			{
-				title: 'Translate the editor copy',
-				description: 'Use the `text` prop for built-in UI strings and keep translated point names in your bound value.',
-				code: `<script lang="ts">
-\timport { CwAlertPointsEditor } from '@cropwatchdevelopment/cwui';
-\timport type {
-\t\tCwAlertPointsEditorText,
-\t\tCwAlertPointsValue
-\t} from '@cropwatchdevelopment/cwui';
-\timport { t } from '$lib/i18n';
-
-\tlet alertPoints = $state<CwAlertPointsValue>({
-\t\tunit: 'C',
-\t\tcenter: '0',
-\t\tpoints: [
-\t\t\t{
-\t\t\t\tid: 'alert-1',
-\t\t\t\tname: t('alerts.points.coldEdge'),
-\t\t\t\tcolor: '#f7903b',
-\t\t\t\tcondition: 'lessThanOrEqual',
-\t\t\t\tvalue: '-2',
-\t\t\t\tmin: '',
-\t\t\t\tmax: ''
-\t\t\t}
-\t\t]
-\t});
-
-\tconst alertPointsText: CwAlertPointsEditorText = {
-\t\tunitFieldLabel: t('alerts.labels.unit'),
-\t\tcenterFieldLabel: t('alerts.labels.center'),
-\t\tnameFieldLabel: t('alerts.labels.name'),
-\t\tconditionFieldLabel: t('alerts.labels.condition'),
-\t\tvalueFieldLabel: t('alerts.labels.value'),
-\t\tminValueFieldLabel: t('alerts.labels.min'),
-\t\tmaxValueFieldLabel: t('alerts.labels.max'),
-\t\tcolorFieldLabel: t('alerts.labels.color'),
-\t\taddAlertPointButton: t('alerts.actions.add'),
-\t\tremovePointButton: t('alerts.actions.remove'),
-\t\temptyTitle: t('alerts.empty.title'),
-\t\temptyDescription: t('alerts.empty.description'),
-\t\tfieldLabelWithUnit: (label, unit) =>
-\t\t\tt('alerts.format.fieldWithUnit', { label, unit }),
-\t\trequiredFieldError: (label) =>
-\t\t\tt('alerts.validation.required', { label }),
-\t\tinvalidPreviewNote: (count) =>
-\t\t\tt('alerts.preview.invalidCount', { count }),
-\t\toverlapPreviewNote: (count) =>
-\t\t\tt('alerts.preview.overlapCount', { count }),
-\t\tresetNeverHappensPreviewNote: (count) =>
-\t\t\tt('alerts.preview.resetNeverHappensCount', { count }),
-\t\tresetNeverHappensError: t('alerts.validation.resetNeverHappens'),
-\t\tpointDescriptionEquals: (value, unit) =>
-\t\t\tt('alerts.preview.equals', { value, unit }),
-\t\tpointDescriptionRange: (min, max, unit) =>
-\t\t\tt('alerts.preview.range', { min, max, unit }),
-\t\tresetDescriptionWaitingForValue: t('alerts.preview.resetWaiting'),
-\t\tresetDescriptionNotEquals: (value, unit) =>
-\t\t\tt('alerts.preview.resetNotEquals', { value, unit }),
-\t\tresetDescriptionLessThan: (value, unit) =>
-\t\t\tt('alerts.preview.resetLessThan', { value, unit }),
-\t\tresetDescriptionLessThanOrEqual: (value, unit) =>
-\t\t\tt('alerts.preview.resetLessThanOrEqual', { value, unit }),
-\t\tresetDescriptionGreaterThan: (value, unit) =>
-\t\t\tt('alerts.preview.resetGreaterThan', { value, unit }),
-\t\tresetDescriptionGreaterThanOrEqual: (value, unit) =>
-\t\t\tt('alerts.preview.resetGreaterThanOrEqual', { value, unit }),
-\t\toverlapError: (labels) =>
-\t\t\tt('alerts.validation.overlap', { labels: labels.join(', ') })
-\t};
-</script>
-
-<CwAlertPointsEditor bind:value={alertPoints} text={alertPointsText} />`
-			},
-				{
-					title: 'Normalize before API submit',
-					description:
-						'Convert the Celsius-backed string fields into numbers once the user is done building the rule set. Forward `reset` only when the user supplied it.',
-					code: `<script lang="ts">
-\tlet alertPoints = $state({
-\t\tunit: 'C',
-\t\tcenter: '0',
-\t\tpoints: [
-\t\t\t{
-\t\t\t\tid: 'alert-1',
-\t\t\t\tname: 'Cold edge',
-\t\t\t\tcolor: '#f7903b',
-\t\t\t\tcondition: 'lessThanOrEqual',
-\t\t\t\tvalue: '-2',
-\t\t\t\tmin: '',
-\t\t\t\tmax: '',
-\t\t\t\treset: '0'
-\t\t\t}
-\t\t]
-\t});
-
-\tfunction toNumber(raw: string) {
-\t\tconst trimmed = raw.trim();
-\t\tif (!trimmed) return null;
-\t\tconst parsed = Number(trimmed);
-\t\treturn Number.isFinite(parsed) ? parsed : null;
-\t}
-
-\tconst normalized = $derived({
-\t\tcenter: toNumber(alertPoints.center) ?? 0,
-\t\tpoints: alertPoints.points.map((point) => {
-\t\t\tconst base = point.condition === 'range'
-\t\t\t\t? { ...point, min: toNumber(point.min), max: toNumber(point.max) }
-\t\t\t\t: { ...point, value: toNumber(point.value) };
-
-\t\t\treturn point.reset === undefined
-\t\t\t\t? base
-\t\t\t\t: { ...base, reset: toNumber(point.reset) };
-\t\t})
-\t});
-</script>`
 			}
 		]
 	},
@@ -5799,6 +5859,23 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			}
 		],
 		apiRows: [
+			{
+				name: 'error',
+				type: 'string',
+				description:
+					'What is wrong with the value: red status bar inside the left edge, the message in its tooltip (hover, or tap on a phone), a red flash when it first appears, and `aria-invalid`.'
+			},
+			{
+				name: 'valid',
+				type: 'boolean | string',
+				description:
+					'Accepted value: green status bar. A string is the tooltip; `true` shows `labels.statusValid`. Ignored while `error` is set.'
+			},
+			{
+				name: 'info',
+				type: 'string',
+				description: 'A note about the value: blue status bar with the note in its tooltip. Ignored while `error` or `valid` is set.'
+			},
 			{ name: 'items', type: 'CwListBoxItem<T>[]', description: '`{ value, label, badge?, badgeTone?, endText?, disabled? }` entries.', required: true },
 			{ name: 'value', type: 'T | null', description: 'Bindable selected value.', defaultValue: 'null' },
 			{ name: 'heading', type: 'string', description: 'Visible heading that also labels the list.' },
@@ -5849,8 +5926,23 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{ name: 'value', type: 'string', description: 'Bindable text value.', defaultValue: "''" },
 			{ name: 'label', type: 'string', description: 'Visible label above the field.' },
 			{ name: 'hint', type: 'string', description: 'Helper text under the field.' },
-			{ name: 'error', type: 'string', description: 'Error message. Sets `aria-invalid` and replaces the hint.' },
-			{ name: 'valid', type: 'boolean', description: 'Shows the success border.', defaultValue: 'false' },
+			{
+				name: 'error',
+				type: 'string',
+				description:
+					'What is wrong with the value: red status bar inside the left edge, the message in its tooltip (hover, or tap on a phone), a red flash when it first appears, and `aria-invalid`.'
+			},
+			{
+				name: 'valid',
+				type: 'boolean | string',
+				description:
+					'Accepted value: green status bar. A string is the tooltip; `true` shows `labels.statusValid`. Ignored while `error` is set.'
+			},
+			{
+				name: 'info',
+				type: 'string',
+				description: 'A note about the value: blue status bar with the note in its tooltip. Ignored while `error` or `valid` is set.'
+			},
 			{ name: 'required', type: 'boolean', description: 'Adds the required marker and `aria-required`.', defaultValue: 'false' },
 			{ name: 'readonly / disabled', type: 'boolean', description: 'Native read-only and disabled states.', defaultValue: 'false' },
 			{ name: 'size', type: "'sm' | 'md' | 'lg'", description: 'Padding and font scale, matching CwInput.', defaultValue: "'md'" },

@@ -13,6 +13,18 @@
 	let limitVal = $state('');
 	let clearVal = $state('Type something then clear');
 	let requiredVal = $state('');
+	let liveVal = $state('');
+	let liveDevEui = $state('');
+	const liveError = $derived(
+		liveVal.length === 0
+			? undefined
+			: liveVal.length < 3
+				? 'Use at least 3 characters'
+				: /\d/.test(liveVal)
+					? 'Numbers are not allowed in this demo'
+					: undefined
+	);
+	const devEuiDigits = $derived(liveDevEui.replace(/:/g, '').length);
 	const inputExample = `<CwInput
 \tlabel="Email"
 \ttype="email"
@@ -26,10 +38,38 @@
 <p class="demo-desc">All input types, validation states, icon slots, clear button, numeric stepping with arrow-key support, native color picking, and DevEUI/credit-card formatting.</p>
 
 <section class="demo-section">
+	<h3>Status bar</h3>
+	<p class="demo-hint">
+		A bar inside the left edge shows the field's state: red for <code>error</code>, green for
+		<code>valid</code>, blue for <code>info</code>. Hover the bar, or tap it on a phone, to read the
+		message in a tooltip; tap anywhere else or press <kbd>Esc</kbd> to close it. The side of the
+		field flashes red when an error first appears. Type one letter, then a digit, then fix it.
+	</p>
+	<div class="demo-grid">
+		<CwInput
+			label="Field name"
+			placeholder="At least 3 letters"
+			bind:value={liveVal}
+			error={liveError}
+			valid={liveVal.length > 0 && !liveError ? 'Name is available' : false}
+			hint="Letters only, 3 or more."
+		/>
+		<CwInput
+			label="DevEUI"
+			type="devEui"
+			placeholder="XX:XX:XX:XX:XX:XX:XX:XX"
+			bind:value={liveDevEui}
+			info={devEuiDigits > 0 && devEuiDigits < 16 ? `${16 - devEuiDigits} more hex digits` : undefined}
+			valid={devEuiDigits === 16}
+		/>
+	</div>
+</section>
+
+<section class="demo-section">
 	<h3>Input types</h3>
 <div class="demo-grid">
 	<CwInput label="Text" type="text" placeholder="Type here…" bind:value={textVal} />
-	<CwInput label="Numeric" type="numeric" placeholder="Use arrows or the stepper" bind:value={numVal} />
+	<CwInput label="Numeric" type="numeric" placeholder="Use arrows or the stepper" bind:value={numVal} clearable />
 	<CwInput label="Email" type="email" placeholder="user@example.com" bind:value={emailVal} />
 	<CwInput label="Password" type="password" placeholder="••••••••" bind:value={passVal} />
 	<CwInput label="Accent Color" type="color" bind:value={colorVal} />
@@ -98,10 +138,19 @@
 
 <section class="demo-section">
 	<h3>Validation States</h3>
-	<p class="demo-hint">Validation icons auto-render on the right side.</p>
+	<p class="demo-hint">
+		One status at a time: <code>error</code> wins over <code>valid</code>, which wins over
+		<code>info</code>. <code>valid</code> takes <code>true</code> or its own message.
+	</p>
 	<div class="demo-grid">
-		<CwInput label="Valid" type="text" value="Looks good" valid />
 		<CwInput label="Error" type="text" value="Bad value" error="This field is required" />
+		<CwInput label="Valid" type="text" value="Looks good" valid />
+		<CwInput label="Valid with a message" type="email" value="kenji@example.com" valid="This address can sign in" />
+		<CwInput label="Info" type="text" value="North field" info="Another location already uses this name" />
+		<CwInput label="Error, small" size="sm" value="12a" error="Numbers only" />
+		<CwInput label="Error, large" size="lg" value="12a" error="Numbers only" />
+		<CwInput label="Error with a hint" value="ab" error="Use at least 3 characters" hint="The hint stays under the field." />
+		<CwInput label="Numeric error" type="numeric" value="140" max={100} error="100 at most" clearable />
 		<CwInput label="Disabled" type="text" value="Cannot edit" disabled />
 	</div>
 </section>

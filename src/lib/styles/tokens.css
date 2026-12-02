@@ -184,6 +184,11 @@
 	--cw-option-min-h: 2.25rem;
 	--cw-hit-target-min: 1.5rem; /* WCAG 2.5.8 minimum for small icon buttons */
 	--cw-opacity-disabled: 0.5;
+	/* Status bar inside the left edge of form controls (CwFieldStatusBar).
+	   Controls keep the rail free whether or not a status shows, so text never
+	   jumps when an error appears, and start their text at --cw-field-status-start. */
+	--cw-field-status-rail: 1rem;
+	--cw-field-status-start: calc(var(--cw-field-status-rail) + var(--cw-space-1));
 
 	/* ── Surfaces ──────────────────────────────────────── */
 	--cw-popover-radius: var(--cw-radius-lg);

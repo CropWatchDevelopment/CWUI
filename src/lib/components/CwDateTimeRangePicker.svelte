@@ -1,6 +1,8 @@
 <script lang="ts" module>
+	import { CW_FIELD_STATUS_LABELS, type CwFieldStatusLabels } from './cwFieldStatus.js';
+
 	/** Override display labels for i18n. All fields are optional; English defaults are used when omitted. */
-	export interface CwDateTimeRangePickerLabels {
+	export interface CwDateTimeRangePickerLabels extends Partial<CwFieldStatusLabels> {
 		/** Placeholder shown in the trigger when no date is selected. Default: "Select date…" */
 		placeholder?: string;
 		/** Accessible label for the dropdown dialog. Default: "Date picker" */
@@ -36,7 +38,8 @@
 		cancel: 'Cancel',
 		set: 'Set',
 		hours: 'Hours',
-		minutes: 'Minutes'
+		minutes: 'Minutes',
+		...CW_FIELD_STATUS_LABELS
 	};
 </script>
 
@@ -45,8 +48,10 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { tick } from 'svelte';
 	import CwButton from './CwButton.svelte';
+	import CwFieldStatusBar from './CwFieldStatusBar.svelte';
+	import { cwDescribedBy, cwFieldStatus, type CwFieldStatusProps } from './cwFieldStatus.js';
 
-	interface Props {
+	interface Props extends CwFieldStatusProps {
 		mode?: CwDatePickerMode;
 		granularity?: CwDateGranularity;
 		includeTime?: boolean;
@@ -66,9 +71,7 @@
 		label?: string;
 		/** id for the trigger button (defaults to a generated id). */
 		id?: string;
-		/** Error message shown under the trigger; marks the field invalid. */
-		error?: string;
-		/** Helper text shown under the trigger when there is no error. */
+		/** Helper text shown under the trigger. */
 		hint?: string;
 		disabled?: boolean;
 		/** BCP 47 locale for month/weekday names and date formatting. */
@@ -93,6 +96,8 @@
 		label,
 		id,
 		error,
+		valid,
+		info,
 		hint,
 		disabled = false,
 		locale,
@@ -109,6 +114,8 @@
 	const triggerId = $derived(id ?? `${uid}-trigger`);
 	const labelId = `${uid}-label`;
 	const messageId = `${uid}-message`;
+	const statusId = `${uid}-status`;
+	const status = $derived(cwFieldStatus({ error, valid, info }, l));
 	const defaultStartTime = { hours: 0, minutes: 0 };
 	const defaultEndTime = { hours: 23, minutes: 59 };
 
@@ -751,7 +758,8 @@
 
 <div
 	class="cw-date-picker {className}"
-	class:cw-date-picker--invalid={!!error}
+	class:cw-date-picker--invalid={status?.tone === 'danger'}
+	class:cw-date-picker--valid={status?.tone === 'success'}
 	class:cw-date-picker--disabled={disabled}
 >
 	{#if label}
@@ -761,6 +769,7 @@
 		</label>
 	{/if}
 
+	<div class="cw-date-picker__control">
 	<button
 		bind:this={triggerRef}
 		id={triggerId}
@@ -778,7 +787,7 @@
 		aria-labelledby={label ? `${labelId} ${triggerId}` : undefined}
 		aria-invalid={error ? 'true' : undefined}
 		aria-required={required ? 'true' : undefined}
-		aria-describedby={error || hint ? messageId : undefined}
+		aria-describedby={cwDescribedBy(status && statusId, hint && messageId)}
 	>
 		<svg class="cw-date-picker__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 			<rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5" />
@@ -789,10 +798,11 @@
 			<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
 		</svg>
 	</button>
+		<!-- Beside the trigger: a button cannot contain a button. -->
+		<CwFieldStatusBar {status} id={statusId} />
+	</div>
 
-	{#if error}
-		<p id={messageId} class="cw-date-picker__message cw-date-picker__message--error">{error}</p>
-	{:else if hint}
+	{#if hint}
 		<p id={messageId} class="cw-date-picker__message">{hint}</p>
 	{/if}
 
@@ -1027,13 +1037,17 @@
 		color: var(--cw-tone-danger-text);
 	}
 
+	.cw-date-picker__control {
+		position: relative;
+	}
+
 	.cw-date-picker__trigger {
 		display: flex;
 		align-items: center;
 		gap: var(--cw-space-2);
 		width: 100%;
 		min-height: var(--cw-control-h-md);
-		padding: 0 var(--cw-control-px-md);
+		padding: 0 var(--cw-control-px-md) 0 var(--cw-field-status-start);
 		font-family: var(--cw-font-family);
 		font-size: var(--cw-control-text-md);
 		color: var(--cw-control-text);
@@ -1067,6 +1081,10 @@
 		border-color: var(--cw-tone-danger-border);
 	}
 
+	.cw-date-picker--valid .cw-date-picker__trigger {
+		border-color: var(--cw-tone-success-border);
+	}
+
 	.cw-date-picker__value {
 		flex: 1;
 		min-width: 0;
@@ -1095,10 +1113,6 @@
 		font-size: var(--cw-text-xs);
 		line-height: var(--cw-leading-normal);
 		color: var(--cw-text-muted);
-	}
-
-	.cw-date-picker__message--error {
-		color: var(--cw-tone-danger-text);
 	}
 
 	.cw-date-picker__native-input {

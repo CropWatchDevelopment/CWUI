@@ -9,7 +9,7 @@ import {
 	oppositeRuleCondition,
 	parseRuleNumber,
 	ruleDirection,
-	ruleExampleGeometry,
+	ruleExampleReadings,
 	ruleLimitProblems,
 	ruleNumberText,
 	ruleTextToDisplay,
@@ -247,13 +247,13 @@ describe('fillRuleTemplate', () => {
 	});
 });
 
-describe('ruleExampleGeometry', () => {
+describe('ruleExampleReadings', () => {
 	it('tells the story it is drawn for: alert, wobble, reset, alert again', () => {
 		const { alertLine, resetLine, samples, steps } = CW_RULE_EXAMPLE;
 		const down = (index: number) => samples[index][1];
 		const [first, wobble, reset, again] = steps;
 
-		// Larger = lower on the chart. The first step is the first sample past the alert line.
+		// Larger = further towards the alert side. The first step is the first sample past the alert line.
 		expect(down(first)).toBeGreaterThan(alertLine);
 		expect(samples.slice(0, first).every(([, d]) => d <= alertLine)).toBe(true);
 		// The wobble comes back over the alert line without reaching the reset line.
@@ -265,24 +265,33 @@ describe('ruleExampleGeometry', () => {
 		expect(samples.slice(reset, again).every(([, d]) => d <= alertLine)).toBe(true);
 	});
 
-	it('scales to the plot and puts the alert zone at the bottom for "too low"', () => {
-		const geometry = ruleExampleGeometry('below', 760, 180);
-		expect(geometry.points[0]).toEqual({ x: 0, y: 28.1 });
-		expect(geometry.points.at(-1)).toEqual({ x: 760, y: 126 });
-		expect(geometry.alertY).toBe(100.1);
-		expect(geometry.resetY).toBe(59.9);
-		expect(geometry.zone).toEqual({ y: 100.1, height: 79.9 });
-		expect(geometry.steps).toHaveLength(4);
-		expect(geometry.polyline.split(' ')).toHaveLength(CW_RULE_EXAMPLE.samples.length);
+	it('puts the readings around the values of a "too hot" limit', () => {
+		const { readings, steps } = ruleExampleReadings(30, 28, new Date(2026, 0, 1, 6, 0));
+		expect(readings).toHaveLength(CW_RULE_EXAMPLE.samples.length);
+		const [alerted, wobble, back, again] = steps.map((step) => step.value);
+		expect(alerted).toBeGreaterThan(30);
+		expect(wobble).toBeLessThan(30);
+		expect(wobble).toBeGreaterThan(28);
+		expect(back).toBeLessThan(28);
+		expect(again).toBeGreaterThan(30);
+		// Seven hours of readings from the start time.
+		expect(readings[0].timestamp).toEqual(new Date(2026, 0, 1, 6, 0));
+		expect(readings.at(-1)?.timestamp).toEqual(new Date(2026, 0, 1, 13, 0));
+		expect(readings.every((reading) => Number.isInteger(reading.value * 10))).toBe(true);
 	});
 
-	it('turns the picture upside down for "too high"', () => {
-		const geometry = ruleExampleGeometry('above', 760, 180);
-		expect(geometry.alertY).toBe(79.9);
-		expect(geometry.resetY).toBe(120.1);
-		expect(geometry.zone).toEqual({ y: 0, height: 79.9 });
-		// The alert steps are now above the alert line.
-		expect(geometry.steps[0].y).toBeLessThan(geometry.alertY);
-		expect(geometry.steps[2].y).toBeGreaterThan(geometry.resetY);
+	it('turns the story upside down for a "too cold" limit', () => {
+		const [alerted, wobble, back, again] = ruleExampleReadings(5, 7).steps.map((step) => step.value);
+		expect(alerted).toBeLessThan(5);
+		expect(wobble).toBeGreaterThan(5);
+		expect(wobble).toBeLessThan(7);
+		expect(back).toBeGreaterThan(7);
+		expect(again).toBeLessThan(5);
+	});
+
+	it('keeps two decimals when the reset is close to the alert value', () => {
+		const { readings, steps } = ruleExampleReadings(10, 10.5);
+		expect(readings.some((reading) => !Number.isInteger(reading.value * 10))).toBe(true);
+		expect(steps[2].value).toBeGreaterThan(10.5);
 	});
 });

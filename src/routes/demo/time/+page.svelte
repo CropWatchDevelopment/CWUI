@@ -35,6 +35,20 @@
 	12-hour clock it also shows an AM/PM readout (<code>twelveHourDisplay="auto"</code>, the default).
 </p>
 
+<section class="demo-section">
+	<h3>Status bar</h3>
+	<p class="demo-hint">
+		The same status bar as CwInput: red for <code>error</code>, green for <code>valid</code> (with
+		<code>true</code> or its own message), blue for <code>info</code>. Hover the bar, or tap it on a
+		phone, for the message. An error flashes the side red when it first appears.
+	</p>
+	<div class="demo-grid">
+		<CwTimePicker label="Error" value={{ hours: 6, minutes: 0 }} error="Must be before sunrise (05:30)" />
+		<CwTimePicker label="Valid" value={{ hours: 5, minutes: 0 }} valid />
+		<CwTimePicker label="Info" value={{ hours: 21, minutes: 45 }} info="Uses the location's time zone" />
+	</div>
+</section>
+
 <div class="demo-grid">
 	<div class="demo-card">
 		<h3>Irrigation Start</h3>

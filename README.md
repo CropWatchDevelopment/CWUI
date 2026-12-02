@@ -185,10 +185,10 @@ The script renders `scripts/style-guide/style-guide.html` with headless Chromium
 | Component | Description |
 |---|---|
 | **`CwButton`** | Themed button — `primary`, `secondary`, `ghost`, `danger`, `info` variants with `sm`/`md`/`lg` sizes, loading spinner, and full-width option |
-| **`CwInput`** | Text input — supports `text`, `numeric`, `email`, `password`, `devEui` types. Left/right icon slots, automatic validation icons (✓/✗), error/valid/disabled states |
+| **`CwInput`** | Text input — supports `text`, `numeric`, `email`, `password`, `devEui` types. Left/right icon slots; a status bar inside the left edge for `error` / `valid` / `info` (message in a tooltip on hover or tap, red flash on a new error); disabled state |
 | **`CwCheckbox`** | Checkbox input — native checked state with explicit `name` support, optional helper text, and standard form behavior |
 | **`CwRadio`** | Radio input — native single-choice behavior with shared `bind:group`, optional helper text, and form-friendly grouping via `name` |
-| **`CwDropdown`** | Custom select — keyboard-navigable ARIA combobox with optional search (`searchable`), buttons or other components inside the box (`actions`, `rightSlot`), error state, and label |
+| **`CwDropdown`** | Custom select — keyboard-navigable ARIA combobox with optional search (`searchable`), buttons or other components inside the box (`actions`, `rightSlot`), status bar, and label |
 | **`CwSearchInput`** | Autocomplete search — async suggestions with debounce, keyboard nav, and abort signal |
 | **`CwDateTimeRangePicker`** | Calendar picker — single or range mode, optional time fields, year/month/day granularity |
 | **`CwTimePicker`** | Time-only picker — 24-hour editing with stepper controls and a built-in 12-hour reference display |
@@ -205,7 +205,10 @@ The script renders `scripts/style-guide/style-guide.html` with headless Chromium
 | **`CwChip`** | Badge/tag — 6 tones × 3 variants (`solid`/`soft`/`outline`), dismissible |
 | **`CwCalendar`** | Month calendar — bindable `year`/`month`, customizable day snippets, month-change callback, optional `minDate` / `maxDate` |
 | **`CwDuration`** | Live elapsed time — auto-ticking `<time>` element from a start timestamp |
-| **`CwListBox<T>`** | Selectable list — badges, end-text, custom item snippets, keyboard navigation |
+| **`CwListBox<T>`** | Selectable list — badges, end-text, custom item snippets, keyboard navigation; a status (`error` / `valid` / `info`) boxes the list with the status bar |
+| **`CwNotice`** | Message panel inside a form or card — `neutral`, `info`, `success`, `warning`, `danger` tones with built-in icons, a bold `title`, your own icon, buttons under the text (`actions`), and `role="status"` announcements |
+| **`CwSegmentedControl`** | A short row of buttons that picks one of a few options (°C / °F, 24 h / 7 days) — toggle buttons in a named group; `size` sm/md/lg like the other controls, `fill` for equal columns on phones, `inset` to sit inside a field |
+| **`CwFieldStatusBar`** | The status bar inside the left edge of every form control (CwInput, CwTextArea, CwSearchInput, CwDropdown, CwMultiSelect, CwListBox, CwDateTimeRangePicker, CwTimePicker): red `error`, green `valid`, blue `info`; message in a CwTooltip on hover or tap; red flash on a new error. Use it in a custom control with `cwFieldStatus()` |
 
 ### Layout & Navigation
 
@@ -226,6 +229,7 @@ The script renders `scripts/style-guide/style-guide.html` with headless Chromium
 | **`CwHelp`** | Help link — a small raised question mark at the top right of a label or title; opens the page explaining it in a new tab, at the right `#section` |
 | **`CwRuleCondition`** | One condition of an alert rule — alert value, reset value with a suggested safe value, a sentence and an example chart that explain the rule, English and Japanese built in |
 | **`CwAlertLevels`** | Named, coloured levels for a reading (report highlights) — one row per level, a scale that fits itself to the numbers, English and Japanese built in |
+| **`CwAlertPointsEditor`** | *Legacy, no longer used by CropWatch.* Number-line editor for the same `CwAlertPointsValue`; use `CwRuleCondition` or `CwAlertLevels` in new code |
 | **`CwToastContainer`** | Toast notification system — context-based, auto-dismiss, 6 tones |
 | **`CwProfileMenu`** | User profile dropdown — avatar (image or initials), menu items with separators and danger styling |
 | **`CwThemePicker`** | Theme switcher — dark/light/system toggle, applies `data-theme` to `<html>` |

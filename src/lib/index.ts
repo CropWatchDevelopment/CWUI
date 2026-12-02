@@ -43,6 +43,9 @@ export { default as CwProfileMenu } from './components/CwProfileMenu.svelte';
 export { default as CwSeparator } from './components/CwSeparator.svelte';
 export { default as CwSideNav } from './components/CwSideNav.svelte';
 export { default as CwTooltip } from './components/CwTooltip.svelte';
+export { default as CwFieldStatusBar } from './components/CwFieldStatusBar.svelte';
+export { default as CwNotice } from './components/CwNotice.svelte';
+export { default as CwSegmentedControl } from './components/CwSegmentedControl.svelte';
 export { default as CwCalendar } from './components/CwCalendar.svelte';
 export { default as CwCalendarScroll } from './components/CwCalendarScroll.svelte';
 export { default as CwCopy } from './components/CwCopy.svelte';
@@ -54,6 +57,7 @@ export { default as CwHeatmap } from './components/CwHeatmap.svelte';
 export { default as CwLocationCard } from './components/CwLocationCard.svelte';
 export { default as CwSensorCard } from './components/CwSensorCard.svelte';
 export { default as CwStatCard } from './components/CwStatCard.svelte';
+/** @deprecated Use CwRuleCondition (rules) or CwAlertLevels (report levels). */
 export { default as CwAlertPointsEditor } from './components/CwAlertPointsEditor.svelte';
 
 // ── Toast system ────────────────────────────────────────────
@@ -112,6 +116,13 @@ export { CW_LANGUAGES, CW_DEFAULT_LANGUAGE, cwLanguageFor, cwTextFor } from './i
 export type { CwLanguage, CwText } from './i18n/cwLanguage.js';
 export { cwDliCardText, DLI_CARD_TEXT } from './components/dliCardText.js';
 export { cwRuleConditionText, RULE_CONDITION_TEXT } from './components/cwRuleConditionText.js';
+export { cwFieldStatus, cwDescribedBy, CW_FIELD_STATUS_LABELS } from './components/cwFieldStatus.js';
+export type {
+	CwFieldStatus,
+	CwFieldStatusLabels,
+	CwFieldStatusProps,
+	CwFieldStatusTone
+} from './components/cwFieldStatus.js';
 export { cwAlertLevelsText, ALERT_LEVELS_TEXT } from './components/cwAlertLevelsText.js';
 export type { CwAlertLevelsLabels } from './components/cwAlertLevelsText.js';
 export {
@@ -258,7 +269,9 @@ export type {
 	CwAlertPointCondition,
 	CwAlertPointRule,
 	CwAlertPointsValue,
-	CwAlertPointsEditorText
+	CwAlertPointsEditorText,
+	CwNoticeTone,
+	CwSegmentedOption
 } from './types/index.js';
 
 // ── Component label types (i18n) ────────────────────────────
