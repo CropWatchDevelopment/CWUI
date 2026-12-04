@@ -4846,6 +4846,11 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 					'`target` takes optional `min`, `optimalMin`, `optimalMax` and `max`. The optimal bounds draw the band and decide Optimal, Low or High; `min` and `max` are stress limits (Too low, Too high). Use `note` instead for a reference that must not be judged, such as a lab-test EC band or "Daytime only".'
 			},
 			{
+				title: "Compare yesterday's day and night",
+				description:
+					"`dayNight` takes a past day's `day` and `night` averages (in the metric's unit) and adds a row under the reading: the period (\"Yesterday\"), a sun half, a moon half and their difference (day − night; for air temperature, the grower's DIF). The difference is taken from the rounded figures, so the three numbers add up. Optional: `period`, `daylight` (the hours, added to the day tooltip), and `dayTarget` / `nightTarget` (named in the tooltips, never judged)."
+			},
+			{
 				title: 'Translate with labels',
 				description:
 					'English is built in. Pass other languages through `labels`, and set `locale` for number formatting. Reading names, units and notes are data, so pass them already translated.'
@@ -4879,7 +4884,7 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				name: 'CwAboveBelowMetric',
 				type: 'type',
 				description:
-					'`key`, `label`, `unit`, `data`, `current`, `stats`, `decimals` (default 1), `target`, `note`, `color` and `icon`. Only `key` and `label` are required.'
+					'`key`, `label`, `unit`, `data`, `current`, `stats`, `decimals` (default 1), `target`, `note`, `dayNight`, `color` and `icon`. Only `key` and `label` are required.'
 			}
 		],
 		apiNote:

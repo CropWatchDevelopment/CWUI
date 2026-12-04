@@ -7,6 +7,7 @@ import {
 	formatCwTargetRange,
 	isCwSummaryEmpty,
 	judgeCwReading,
+	summarizeCwDayNight,
 	summarizeCwReadings
 } from './cwAboveBelowChart.js';
 
@@ -44,6 +45,44 @@ describe('summarizeCwReadings', () => {
 		expect(summary).toEqual({ current: null, min: null, avg: null, max: null, count: 0 });
 		expect(isCwSummaryEmpty(summary)).toBe(true);
 		expect(isCwSummaryEmpty(summarizeCwReadings([], { current: 4 }))).toBe(false);
+	});
+});
+
+describe('summarizeCwDayNight', () => {
+	it('rounds the averages as shown and subtracts the rounded values', () => {
+		// 21.14 − 15.36 = 5.78, but the screen shows 21.1 and 15.4, so +5.7.
+		expect(summarizeCwDayNight({ day: 21.14, night: 15.36 })).toEqual({
+			day: 21.1,
+			night: 15.4,
+			difference: 5.7
+		});
+	});
+
+	it('follows the decimals and keeps a negative difference (night warmer than day)', () => {
+		expect(summarizeCwDayNight({ day: 61.4, night: 64.6 }, 0)).toEqual({
+			day: 61,
+			night: 65,
+			difference: -4
+		});
+	});
+
+	it('has no difference when one side is missing', () => {
+		expect(summarizeCwDayNight({ day: 20, night: null })).toEqual({
+			day: 20,
+			night: null,
+			difference: null
+		});
+		expect(summarizeCwDayNight({ day: Number.NaN, night: 12.25 })).toEqual({
+			day: null,
+			night: 12.3,
+			difference: null
+		});
+	});
+
+	it('is null without data', () => {
+		expect(summarizeCwDayNight(null)).toBeNull();
+		expect(summarizeCwDayNight(undefined)).toBeNull();
+		expect(summarizeCwDayNight({ day: null, night: undefined as unknown as null })).toBeNull();
 	});
 });
 

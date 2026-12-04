@@ -56,6 +56,14 @@
 		statusHigh?: string;
 		/** Status chip past the upper stress limit ("Too high"). */
 		statusTooHigh?: string;
+		/** Heading of a reading's day / night row when its `dayNight` has no `period` ("Yesterday"). */
+		yesterday?: string;
+		/** Day / night row: the daylight average, beside the sun ("Day avg"). */
+		dayAverage?: string;
+		/** Day / night row: the dark-hours average, beside the moon ("Night avg"). */
+		nightAverage?: string;
+		/** Day / night row: the day average minus the night average ("Day − night"). */
+		dayNightDifference?: string;
 	}
 
 	const DEFAULT_LABELS: Required<CwAboveBelowChartLabels> = {
@@ -84,7 +92,11 @@
 		statusLow: 'Low',
 		statusOptimal: 'Optimal',
 		statusHigh: 'High',
-		statusTooHigh: 'Too high'
+		statusTooHigh: 'Too high',
+		yesterday: 'Yesterday',
+		dayAverage: 'Day avg',
+		nightAverage: 'Night avg',
+		dayNightDifference: 'Day − night'
 	};
 </script>
 
@@ -104,12 +116,14 @@
 		formatCwTargetRange,
 		isCwSummaryEmpty,
 		judgeCwReading,
+		summarizeCwDayNight,
 		summarizeCwReadings,
 		type CwAboveBelowBar,
 		type CwAboveBelowIcon,
 		type CwAboveBelowLight,
 		type CwAboveBelowMetric,
-		type CwAboveBelowStatus
+		type CwAboveBelowStatus,
+		type CwAboveBelowTarget
 	} from './cwAboveBelowChart.js';
 
 	interface Props {
@@ -173,6 +187,16 @@
 		targetLine: string | null;
 		/** Tooltip text for each part of the bar. */
 		tips: { now: string; average: string; range: string; band: string };
+		/** A past day's day and night averages and their difference, as shown. */
+		dayNight: DayNightView | null;
+	}
+
+	interface DayNightView {
+		period: string;
+		day: string;
+		night: string;
+		difference: string;
+		tips: { day: string; night: string; difference: string };
 	}
 
 	type Level = 'sky' | 'air' | 'ground';
@@ -181,6 +205,8 @@
 	// Layer colours come from the CropWatch metric palette (3:1 on both themes).
 	const sunColor = metricColor('light').color;
 	const earthColor = metricColor('soil_temperature').color;
+	// The night half of the day / night row (indigo).
+	const nightColor = metricColor('rain').color;
 
 	const l = $derived({ ...DEFAULT_LABELS, ...labels });
 	const hasNoData = $derived(hasCwNoData(noData));
@@ -201,6 +227,35 @@
 			case 'too_high':
 				return l.statusTooHigh;
 		}
+	}
+
+	function toDayNightView(metric: CwAboveBelowMetric, decimals: number): DayNightView | null {
+		const summary = summarizeCwDayNight(metric.dayNight, decimals);
+		if (!metric.dayNight || !summary) return null;
+		const { daylight, dayTarget, nightTarget } = metric.dayNight;
+		const format = (value: number | null) => formatCwNumber(value, { decimals, locale });
+		const withUnit = (text: string) => joinCwUnit(text, metric.unit);
+		const targetText = (target: CwAboveBelowTarget | null | undefined) => {
+			const range = formatCwTargetRange(target, { decimals, unit: metric.unit, locale });
+			return range ? l.target(range) : null;
+		};
+		const tip = (name: string, value: number | null, ...extra: (string | null | undefined)[]) =>
+			[l.tooltip(name, withUnit(format(value))), ...extra].filter(Boolean).join(' · ');
+		const difference =
+			summary.difference === null
+				? format(null)
+				: withUnit(formatCwNumber(summary.difference, { decimals, locale, signed: true }));
+		return {
+			period: metric.dayNight.period || l.yesterday,
+			day: format(summary.day),
+			night: format(summary.night),
+			difference,
+			tips: {
+				day: tip(l.dayAverage, summary.day, daylight, targetText(dayTarget)),
+				night: tip(l.nightAverage, summary.night, targetText(nightTarget)),
+				difference: l.tooltip(l.dayNightDifference, difference)
+			}
+		};
 	}
 
 	function toView(metric: CwAboveBelowMetric): MetricView | null {
@@ -231,7 +286,8 @@
 				average: l.tooltip(l.legendAverage, withUnit(average)),
 				range: l.tooltip(l.legendRange, withUnit(`${low}–${high}`)),
 				band: l.tooltip(l.legendTarget(targetName), range ?? '')
-			}
+			},
+			dayNight: toDayNightView(metric, decimals)
 		};
 	}
 
@@ -272,7 +328,7 @@
 	}
 </script>
 
-{#snippet glyph(name: CwAboveBelowIcon | 'sun' | 'cloud' | 'layers', size: number)}
+{#snippet glyph(name: CwAboveBelowIcon | 'sun' | 'moon' | 'cloud' | 'layers', size: number)}
 	<svg
 		width={size}
 		height={size}
@@ -306,6 +362,8 @@
 			<path
 				d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
 			/>
+		{:else if name === 'moon'}
+			<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
 		{:else if name === 'cloud'}
 			<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
 		{:else if name === 'layers'}
@@ -391,6 +449,30 @@
 							<div><dt>{l.high}</dt><dd>{metric.high}</dd></div>
 						</dl>
 						{#if metric.targetLine}<p class="cw-ab__target">{metric.targetLine}</p>{/if}
+						{#if metric.dayNight}
+							<!-- The sun and moon stand in for the visually hidden names; the tooltips add the hours and targets. -->
+							<p class="cw-ab__dn">
+								<span class="cw-ab__dn-period">{metric.dayNight.period}</span>
+								<span class="cw-ab__dn-values">
+									<span class="cw-ab__dn-pill">
+										<CwTooltip class="cw-ab__dn-part cw-ab__dn-part--day" value={metric.dayNight.tips.day}>
+											<span class="cw-ab__dn-icon" aria-hidden="true">{@render glyph('sun', 12)}</span>
+											<span class="cw-visually-hidden">{l.dayAverage}</span>
+											<span class="cw-ab__dn-number">{metric.dayNight.day}</span>
+										</CwTooltip>
+										<CwTooltip class="cw-ab__dn-part cw-ab__dn-part--night" value={metric.dayNight.tips.night}>
+											<span class="cw-ab__dn-icon" aria-hidden="true">{@render glyph('moon', 12)}</span>
+											<span class="cw-visually-hidden">{l.nightAverage}</span>
+											<span class="cw-ab__dn-number">{metric.dayNight.night}</span>
+										</CwTooltip>
+									</span>
+									<CwTooltip class="cw-ab__dn-diff" value={metric.dayNight.tips.difference}>
+										<span>{l.dayNightDifference}</span>
+										<strong class="cw-ab__dn-difference">{metric.dayNight.difference}</strong>
+									</CwTooltip>
+								</span>
+							</p>
+						{/if}
 					</div>
 				</li>
 			{/each}
@@ -404,6 +486,7 @@
 	class:cw-no-data-host--active={hasNoData}
 	style:--cw-ab-sun={sunColor}
 	style:--cw-ab-earth={earthColor}
+	style:--cw-ab-night={nightColor}
 	aria-labelledby="{uid}-title"
 	aria-busy={loading || undefined}
 >
@@ -829,6 +912,9 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-areas: 'head' 'value' 'bar' 'foot';
+		/* Readings in a row share its height; extra space (a day / night row on
+		   one of them) stays below the others instead of spreading their rows. */
+		align-content: start;
 		row-gap: var(--cw-space-2);
 		min-width: 0;
 		padding: 0 1.25rem;
@@ -1020,6 +1106,80 @@
 		line-height: 1rem;
 	}
 
+	/* A past day's day / night averages (a sun half and a moon half) and their
+	   difference, kept together; they drop under the heading when the cell is
+	   too narrow for one line. */
+	.cw-ab__dn {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.375rem var(--cw-space-3);
+		margin: 0;
+		padding-top: var(--cw-space-2);
+		border-top: 1px solid var(--cw-ab-divider);
+		color: var(--cw-ab-muted);
+		font-size: var(--cw-text-xs);
+		line-height: 1rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.cw-ab__dn-period {
+		font-weight: var(--cw-font-medium);
+	}
+
+	.cw-ab__dn-values {
+		display: flex;
+		align-items: center;
+		gap: var(--cw-space-3);
+	}
+
+	/* Two fills with a 2px surface gap between them. */
+	.cw-ab__dn-pill {
+		display: inline-flex;
+		flex: none;
+		gap: 2px;
+	}
+
+	.cw-ab__dn :global(.cw-ab__dn-part) {
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.1875rem 0.5rem;
+		color: var(--cw-text-primary);
+		font-weight: var(--cw-font-semibold);
+		white-space: nowrap;
+	}
+
+	.cw-ab__dn :global(.cw-ab__dn-part--day) {
+		--cw-ab-dn-tone: var(--cw-ab-sun);
+		padding-left: 0.4375rem;
+		border-radius: var(--cw-radius-full) 0 0 var(--cw-radius-full);
+		background: color-mix(in srgb, var(--cw-ab-sun) 16%, transparent);
+	}
+
+	.cw-ab__dn :global(.cw-ab__dn-part--night) {
+		--cw-ab-dn-tone: var(--cw-ab-night);
+		padding-right: 0.5625rem;
+		border-radius: 0 var(--cw-radius-full) var(--cw-radius-full) 0;
+		background: color-mix(in srgb, var(--cw-ab-night) 16%, transparent);
+	}
+
+	.cw-ab__dn-icon {
+		display: inline-flex;
+		color: var(--cw-ab-dn-tone);
+	}
+
+	.cw-ab__dn :global(.cw-ab__dn-diff) {
+		align-items: baseline;
+		gap: 0.25rem;
+		white-space: nowrap;
+	}
+
+	.cw-ab__dn-difference {
+		color: var(--cw-text-primary);
+		font-size: var(--cw-text-sm);
+		font-weight: var(--cw-font-semibold);
+	}
+
 	/* ── Loading ────────────────────────────────────────── */
 	.cw-ab__skeleton {
 		display: grid;
@@ -1198,6 +1358,13 @@
 		.cw-ab__stats {
 			justify-content: flex-start;
 			gap: 0 0.625rem;
+		}
+
+		.cw-ab__dn {
+			flex: 1 0 100%;
+			margin-top: 0.125rem;
+			padding-top: 0.375rem;
+			border-top-style: dashed;
 		}
 	}
 </style>

@@ -68,7 +68,11 @@
 		statusLow: '低め',
 		statusOptimal: '適正',
 		statusHigh: '高め',
-		statusTooHigh: '高すぎ'
+		statusTooHigh: '高すぎ',
+		yesterday: '昨日',
+		dayAverage: '日中平均',
+		nightAverage: '夜間平均',
+		dayNightDifference: '昼夜差'
 	};
 
 	const copy = {
@@ -79,7 +83,8 @@
 			airHumidity: 'Air humidity',
 			soilTemperature: 'Soil temperature',
 			soilMoisture: 'Soil moisture',
-			ecLabTest: '0.2–0.5 mS/cm (lab test, 1:5)'
+			ecLabTest: '0.2–0.5 mS/cm (lab test, 1:5)',
+			daylight: 'Daytime 06:41–17:16'
 		},
 		ja: {
 			subtitle: '直近24時間 · 84件 · 最新 13:52',
@@ -88,13 +93,15 @@
 			airHumidity: '空気湿度',
 			soilTemperature: '土壌温度',
 			soilMoisture: '土壌水分',
-			ecLabTest: '0.2–0.5 mS/cm(土壌診断・1:5抽出)'
+			ecLabTest: '0.2–0.5 mS/cm(土壌診断・1:5抽出)',
+			daylight: '日中 06:41–17:16'
 		}
 	} as const;
 
 	let language = $state<Language>('en');
 	let withCrop = $state(true);
 	let tinted = $state(true);
+	let withDayNight = $state(true);
 	let width = $state<Width>('full');
 
 	const text = $derived(copy[language]);
@@ -106,7 +113,18 @@
 				label: text.airTemperature,
 				unit: '°C',
 				data: readings.airTemperature,
-				target: withTargets ? { min: 12, optimalMin: 20, optimalMax: 25, max: 35 } : null
+				target: withTargets ? { min: 12, optimalMin: 20, optimalMax: 25, max: 35 } : null,
+				// Yesterday's averages while the sun was up and while it was down; the chart
+				// shows both and their difference (the grower's DIF).
+				dayNight: withDayNight
+					? {
+							day: 21.14,
+							night: 9.62,
+							daylight: text.daylight,
+							dayTarget: withTargets ? { optimalMin: 20, optimalMax: 25 } : null,
+							nightTarget: withTargets ? { optimalMin: 12, optimalMax: 16 } : null
+						}
+					: null
 			},
 			{
 				key: 'air_humidity',
@@ -184,7 +202,9 @@
 \t// Now / Low / Avg / High, the bar and the status chip are worked out for you.
 \tconst air: CwAboveBelowMetric[] = [
 \t\t{ key: 'air_temperature', label: 'Air temperature', unit: '°C', data: airTemperature,
-\t\t\ttarget: { min: 12, optimalMin: 20, optimalMax: 25, max: 35 } },
+\t\t\ttarget: { min: 12, optimalMin: 20, optimalMax: 25, max: 35 },
+\t\t\t// Optional: yesterday's day and night averages, shown with their difference.
+\t\t\tdayNight: { day: 21.14, night: 9.62, daylight: 'Daytime 06:41–17:16' } },
 \t\t{ key: 'air_humidity', label: 'Air humidity', unit: '%', decimals: 0, data: airHumidity,
 \t\t\ttarget: { optimalMin: 60, optimalMax: 80 } },
 \t\t{ key: 'co2', label: 'CO₂', unit: 'ppm', decimals: 0, data: co2,
@@ -238,7 +258,11 @@
 \t\tstatusLow: '低め',
 \t\tstatusOptimal: '適正',
 \t\tstatusHigh: '高め',
-\t\tstatusTooHigh: '高すぎ'
+\t\tstatusTooHigh: '高すぎ',
+\t\tyesterday: '昨日',
+\t\tdayAverage: '日中平均',
+\t\tnightAverage: '夜間平均',
+\t\tdayNightDifference: '昼夜差'
 \t};
 <\/script>
 
@@ -294,6 +318,7 @@
 		</div>
 		<CwSwitch bind:checked={withCrop} label="Crop targets" />
 		<CwSwitch bind:checked={tinted} label="Tinted layers" />
+		<CwSwitch bind:checked={withDayNight} label="Yesterday's day / night" />
 	</div>
 
 	<div class="demo-ab-frame demo-ab-frame--{width}">

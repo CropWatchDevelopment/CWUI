@@ -43,6 +43,26 @@ export type CwAboveBelowIcon =
 	| 'light'
 	| 'generic';
 
+/**
+ * A past day's averages while the sun was up and while it was down, shown
+ * under a reading with their difference (day − night: for air temperature,
+ * the grower's DIF). Values are in the metric's unit.
+ */
+export interface CwAboveBelowDayNight {
+	/** Average over the daylight hours. */
+	day: number | null;
+	/** Average over the dark hours. */
+	night: number | null;
+	/** Which day it covers; defaults to `labels.yesterday`. */
+	period?: string;
+	/** The daylight hours as text, added to the day tooltip ("Daytime 06:52–17:21"). */
+	daylight?: string;
+	/** The day target, named in the day tooltip (never judged). */
+	dayTarget?: CwAboveBelowTarget | null;
+	/** The night target, named in the night tooltip (never judged). */
+	nightTarget?: CwAboveBelowTarget | null;
+}
+
 /** One reading on the air or ground layer. */
 export interface CwAboveBelowMetric {
 	/**
@@ -70,6 +90,8 @@ export interface CwAboveBelowMetric {
 	 * lab-test reference ("0.2–0.5 mS/cm (lab test, 1:5)") or "Daytime only".
 	 */
 	note?: string | null;
+	/** A past day's day and night averages and their difference, under the reading. */
+	dayNight?: CwAboveBelowDayNight | null;
 	/** Overrides the metric colour (any CSS colour). */
 	color?: string;
 	/** Overrides the icon picked from `key`. */
@@ -208,6 +230,38 @@ export function judgeCwReading(
 	if (optimalMax !== null && value > optimalMax) return 'high';
 	if (optimalMin === null && optimalMax === null) return null;
 	return 'optimal';
+}
+
+/** The day and night averages as shown, and the difference between them. */
+export interface CwDayNightSummary {
+	day: number | null;
+	night: number | null;
+	/** day − night; null unless both are known. */
+	difference: number | null;
+}
+
+/**
+ * Rounds the day and night averages to the figures shown and takes the
+ * difference of the rounded values, so the three numbers on screen add up
+ * (21.14 and 15.36 show as 21.1, 15.4 and +5.7, not +5.8). Null when neither
+ * average is known.
+ */
+export function summarizeCwDayNight(
+	dayNight: CwAboveBelowDayNight | null | undefined,
+	decimals = 1
+): CwDayNightSummary | null {
+	if (!dayNight) return null;
+	const factor = 10 ** decimals;
+	const shown = (value: number | null | undefined) =>
+		isCwFiniteNumber(value) ? Math.round(value * factor) / factor : null;
+	const day = shown(dayNight.day);
+	const night = shown(dayNight.night);
+	if (day === null && night === null) return null;
+	return {
+		day,
+		night,
+		difference: day !== null && night !== null ? Math.round((day - night) * factor) / factor : null
+	};
 }
 
 /** The chip tone for a status: in band, outside it, or past a stress limit. */

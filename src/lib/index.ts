@@ -163,15 +163,21 @@ export type {
 } from './components/cwDliOutlook.js';
 
 // ── Above & below ground chart (data model + helpers) ─────
-export { judgeCwReading, summarizeCwReadings } from './components/cwAboveBelowChart.js';
+export {
+	judgeCwReading,
+	summarizeCwDayNight,
+	summarizeCwReadings
+} from './components/cwAboveBelowChart.js';
 export type {
+	CwAboveBelowDayNight,
 	CwAboveBelowIcon,
 	CwAboveBelowLight,
 	CwAboveBelowMetric,
 	CwAboveBelowPoint,
 	CwAboveBelowStatus,
 	CwAboveBelowSummary,
-	CwAboveBelowTarget
+	CwAboveBelowTarget,
+	CwDayNightSummary
 } from './components/cwAboveBelowChart.js';
 
 // ── Colored arrow timeline (data model + helpers) ─────────
