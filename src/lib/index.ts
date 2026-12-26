@@ -42,6 +42,7 @@ export { default as CwListBox } from './components/CwListBox.svelte';
 export { default as CwProfileMenu } from './components/CwProfileMenu.svelte';
 export { default as CwSeparator } from './components/CwSeparator.svelte';
 export { default as CwSideNav } from './components/CwSideNav.svelte';
+export { default as CwTabs } from './components/CwTabs.svelte';
 export { default as CwTooltip } from './components/CwTooltip.svelte';
 export { default as CwFieldStatusBar } from './components/CwFieldStatusBar.svelte';
 export { default as CwNotice } from './components/CwNotice.svelte';
@@ -313,6 +314,7 @@ export type { CwCalendarScrollLabels } from './components/CwCalendarScroll.svelt
 export type { CwDateTimeRangePickerLabels } from './components/CwDateTimeRangePicker.svelte';
 export type { CwCopyLabels } from './components/CwCopy.svelte';
 export type { CwActionMenuItem, CwActionMenuLabels } from './components/CwActionMenu.svelte';
+export type { CwTabItem, CwTabsVariant } from './components/CwTabs.svelte';
 export type { CwHelpLabels } from './components/CwHelp.svelte';
 export type { CwSpinnerSize } from './components/CwSpinner.svelte';
 export type { CwTooltipPosition } from './components/CwTooltip.svelte';

@@ -2287,6 +2287,36 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			}
 		]
 	},
+	'/demo/tabs': {
+		summary:
+			'CwTabs is a row of tabs with the open tab\'s content below it. Use it to split one page into a few parts of which only one is needed at a time. The content of each tab is a snippet, so it can live in a component of its own.',
+		steps: [
+			{
+				title: 'Write one snippet per tab',
+				description:
+					'Pass `tabs`: each has an `id`, a `label` and its `content` snippet. Only the open tab\'s content is on the page, and it starts afresh each time the tab opens.'
+			},
+			{
+				title: 'Use links when each tab is a page',
+				description:
+					'Give every tab an `href` and pass the open one as `value`. The tabs are then links, each page keeps its own address and loads only its own data. In a SvelteKit `+layout.svelte` the open page is `children`: hand it on.'
+			},
+			{
+				title: 'Name the tabs',
+				description: '`label` is what screen readers call the row of tabs ("Admin").'
+			}
+		],
+		apiRows: [
+			{ name: 'tabs', type: 'CwTabItem[]', description: 'The tabs, in order: `id`, `label`, and `content` or `href`.', required: true },
+			{ name: 'label', type: 'string', description: 'Name of the row of tabs for screen readers.', required: true },
+			{ name: 'value', type: 'string', description: 'Id of the open tab. Bindable. Without it the first tab opens; links then mark none.' },
+			{ name: 'onchange', type: '(value: string) => void', description: 'Called with the id of the tab that was opened. Not called for links.' },
+			{ name: 'children', type: 'Snippet', description: 'Shown when the open tab has no `content` of its own, such as the open page under links.' },
+			{ name: 'variant', type: "'underline' | 'pill'", description: '`pill` is for tabs inside a tab.', defaultValue: "'underline'" },
+			{ name: 'id / class', type: 'string', description: 'On the whole component. The tabs\' ids are `${id}-${tab.id}`.' }
+		],
+		examples: []
+	},
 	'/demo/expand': {
 		summary:
 			'CwExpandPanel is a collapsible section for settings, troubleshooting details, and optional content. Use the built-in title for simple cases and the `header` snippet when the trigger needs richer status UI.',

@@ -217,6 +217,7 @@ The script renders `scripts/style-guide/style-guide.html` with headless Chromium
 | **`CwHeader`** | App header — responsive hamburger/logo/title, action slots, integrates with `CwSideNav` |
 | **`CwSideNav`** | Side navigation — `open`/`mini`/`hidden` modes, responsive breakpoint auto-switching, icon+label items, header/footer snippets |
 | **`CwDrawer`** | Bottom drawer — collapsed bar with item icons, expandable content panel |
+| **`CwTabs`** | Tabs with the open tab's content below — each tab's `content` is a snippet; with an `href` the tabs are links, and the open page goes inside `<CwTabs>` (the `children` of a SvelteKit layout); `underline` for a page, `pill` for tabs inside a tab; arrow keys; scrolls sideways when the tabs do not fit |
 | **`CwCard`** | Content card — optional title, subtitle, header/action snippets, elevation control |
 | **`CwSeparator`** | Horizontal divider — configurable spacing |
 

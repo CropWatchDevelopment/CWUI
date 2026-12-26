@@ -1,0 +1,259 @@
+<!--
+	@component
+	Tabs with the open tab's content below them. Each tab's `content` is a snippet:
+
+	```svelte
+	{#snippet table()}<ReadingsTable />{/snippet}
+	{#snippet chart()}<ReadingsChart />{/snippet}
+
+	<CwTabs
+		label="Readings"
+		tabs={[
+			{ id: 'table', label: 'Table', content: table },
+			{ id: 'chart', label: 'Chart', content: chart }
+		]}
+	/>
+	```
+
+	When every tab is a page with its own address, give the tabs an `href` and put
+	the open page inside `<CwTabs>`. In SvelteKit that is a layout's `children`.
+-->
+<script lang="ts" module>
+	import type { Snippet } from 'svelte';
+
+	/** One tab of a {@link CwTabs}. */
+	export interface CwTabItem<T extends string = string> {
+		/** Unique within the tabs. The tab's element id is `${tabsId}-${id}`. */
+		id: T;
+		label: string;
+		/** What is shown while the tab is open. */
+		content?: Snippet;
+		/** The address of the tab's page, which makes the tab a link. For all tabs or for none. */
+		href?: string;
+	}
+
+	/** `underline` for the tabs of a page, `pill` for tabs inside a tab. */
+	export type CwTabsVariant = 'underline' | 'pill';
+</script>
+
+<script lang="ts" generics="T extends string">
+	import { cwTabAfterKey, cwTabsScrollLeft } from './cwTabs.js';
+
+	interface Props {
+		/** The tabs, in order. */
+		tabs: CwTabItem<T>[];
+		/** Name of the row of tabs for screen readers ("Readings"). */
+		label: string;
+		/** Id of the open tab. Bindable. Without it the first tab opens; links then mark none. */
+		value?: T;
+		/** Called with the id of the tab that was opened. Not called for links. */
+		onchange?: (value: T) => void;
+		/** Shown when the open tab has no `content` of its own, such as the open page under links. */
+		children?: Snippet;
+		variant?: CwTabsVariant;
+		id?: string;
+		class?: string;
+	}
+
+	let {
+		tabs,
+		label,
+		value = $bindable(),
+		onchange,
+		children,
+		variant = 'underline',
+		id,
+		class: className = ''
+	}: Props = $props();
+
+	const uid = $props.id();
+	const tabsId = $derived(id ?? `cw-tabs-${uid}`);
+	const links = $derived(tabs.some((tab) => tab.href !== undefined));
+	const open = $derived(tabs.find((tab) => tab.id === value) ?? (links ? undefined : tabs[0]));
+	const content = $derived(open?.content ?? children);
+
+	function show(tab: CwTabItem<T>) {
+		if (tab.id === open?.id) return;
+		value = tab.id;
+		onchange?.(tab.id);
+	}
+
+	function handleKeydown(event: KeyboardEvent, position: number) {
+		// Alt and the arrow keys are the browser's back and forward.
+		if (event.altKey || event.ctrlKey || event.metaKey) return;
+		const next = cwTabAfterKey(event.key, position, tabs.length);
+		if (next === undefined) return;
+		event.preventDefault();
+		show(tabs[next]);
+		document.getElementById(`${tabsId}-${tabs[next].id}`)?.focus();
+	}
+
+	/** When a tab opens, and when sizes change: a phone is turned or the font arrives. */
+	function keepOpenTabInSight(row: HTMLElement) {
+		const tab = open && document.getElementById(`${tabsId}-${open.id}`);
+		if (!tab) return;
+		const observer = new ResizeObserver(() => {
+			// Not `scrollIntoView`, which moves the page as well.
+			row.scrollLeft = cwTabsScrollLeft(row, tab);
+		});
+		observer.observe(row);
+		observer.observe(tab);
+		return () => observer.disconnect();
+	}
+</script>
+
+<div {id} class="cw-tabs {className}">
+	{#if links}
+		<nav
+			class="cw-tabs__row cw-tabs__row--{variant}"
+			aria-label={label}
+			{@attach keepOpenTabInSight}
+		>
+			{#each tabs as tab (tab.id)}
+				<a
+					id={`${tabsId}-${tab.id}`}
+					class="cw-tabs__tab"
+					class:cw-tabs__tab--open={tab.id === open?.id}
+					href={tab.href}
+					aria-current={tab.id === open?.id ? 'page' : undefined}
+				>
+					{tab.label}
+				</a>
+			{/each}
+		</nav>
+		{#if content}
+			<div class="cw-tabs__panel">{@render content()}</div>
+		{/if}
+	{:else}
+		<div
+			class="cw-tabs__row cw-tabs__row--{variant}"
+			role="tablist"
+			aria-label={label}
+			{@attach keepOpenTabInSight}
+		>
+			{#each tabs as tab, position (tab.id)}
+				<button
+					type="button"
+					id={`${tabsId}-${tab.id}`}
+					class="cw-tabs__tab"
+					class:cw-tabs__tab--open={tab.id === open?.id}
+					role="tab"
+					aria-selected={tab.id === open?.id}
+					aria-controls={content && tab.id === open?.id ? `${tabsId}-${tab.id}-panel` : undefined}
+					tabindex={tab.id === open?.id ? 0 : -1}
+					onclick={() => show(tab)}
+					onkeydown={(event) => handleKeydown(event, position)}
+				>
+					{tab.label}
+				</button>
+			{/each}
+		</div>
+		{#if content}
+			<div
+				id={`${tabsId}-${open?.id}-panel`}
+				class="cw-tabs__panel"
+				role="tabpanel"
+				aria-labelledby={`${tabsId}-${open?.id}`}
+				tabindex="0"
+			>
+				{@render content()}
+			</div>
+		{/if}
+	{/if}
+</div>
+
+<style>
+	.cw-tabs {
+		min-width: 0;
+	}
+
+	/* Scrolls sideways when the tabs do not fit. `relative` for the tabs' `offsetLeft`. */
+	.cw-tabs__row {
+		position: relative;
+		display: flex;
+		gap: var(--cw-space-2);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.cw-tabs__row--underline {
+		border-bottom: 1px solid var(--cw-border-default);
+	}
+
+	.cw-tabs__tab {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0 var(--cw-space-4);
+		font-family: var(--cw-font-family);
+		font-size: var(--cw-text-base);
+		font-weight: var(--cw-font-medium);
+		color: var(--cw-text-secondary);
+		text-decoration: none;
+		white-space: nowrap;
+		background-color: transparent;
+		border: 0;
+		cursor: pointer;
+		touch-action: manipulation;
+		transition:
+			background-color var(--cw-duration-fast) var(--cw-ease-default),
+			box-shadow var(--cw-duration-fast) var(--cw-ease-default),
+			color var(--cw-duration-fast) var(--cw-ease-default);
+	}
+
+	/* Inside the tab: the row cuts off a ring around it. */
+	.cw-tabs__tab:focus-visible {
+		outline-offset: calc(-1 * var(--cw-focus-ring-width));
+	}
+
+	.cw-tabs__row--pill > .cw-tabs__tab {
+		min-height: var(--cw-control-h-md);
+		padding: 0 var(--cw-space-3);
+		border-radius: var(--cw-radius-md);
+	}
+
+	@media (hover: hover) {
+		.cw-tabs__tab:hover {
+			color: var(--cw-text-primary);
+		}
+
+		.cw-tabs__row--underline > .cw-tabs__tab:hover {
+			box-shadow: inset 0 -3px 0 var(--cw-border-default);
+		}
+
+		.cw-tabs__row--pill > .cw-tabs__tab:hover {
+			background-color: var(--cw-bg-elevated);
+		}
+	}
+
+	.cw-tabs__row > .cw-tabs__tab--open {
+		color: var(--cw-text-primary);
+	}
+
+	.cw-tabs__row--underline > .cw-tabs__tab--open,
+	.cw-tabs__row--underline > .cw-tabs__tab--open:hover {
+		box-shadow: inset 0 -3px 0 var(--cw-accent);
+	}
+
+	.cw-tabs__row--pill > .cw-tabs__tab--open,
+	.cw-tabs__row--pill > .cw-tabs__tab--open:hover {
+		background-color: var(--cw-bg-muted);
+	}
+
+	/* Forced colours drop the line and the fill that mark the open tab. */
+	@media (forced-colors: active) {
+		.cw-tabs__row > .cw-tabs__tab--open,
+		.cw-tabs__row > .cw-tabs__tab--open:hover {
+			forced-color-adjust: none;
+			color: HighlightText;
+			background-color: Highlight;
+			box-shadow: none;
+		}
+	}
+
+	.cw-tabs__panel {
+		min-width: 0;
+		margin-top: var(--cw-space-4);
+	}
+</style>

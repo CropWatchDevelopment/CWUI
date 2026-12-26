@@ -68,6 +68,7 @@ export const demoIcons = {
 		"M8 8a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 14c0-2.8 2.2-5 5-5s5 2.2 5 5",
 	sidenav: "M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1zM6 2v12",
 	drawer: "M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1zM2 9.5h12M6.5 11.75h3",
+	tabs: "M2 6.5h12V13a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1h3.5a1 1 0 011 1v3.5M7.5 3.5h4a1 1 0 011 1v2",
 	header:
 		"M3 2h10a1 1 0 011 1v1.5a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1zM3 8h10a1 1 0 011 1v4a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1z",
 	tooltip:
@@ -106,6 +107,7 @@ export const demoNavItems: CwSideNavItem[] = [
 	{ id: 'header', label: 'Header', icon: demoIcons.header, href: '/demo/header', group: 'Layout' },
 	{ id: 'sidenav', label: 'Side Nav', icon: demoIcons.sidenav, href: '/demo/sidenav', group: 'Layout' },
 	{ id: 'drawer', label: 'Drawer', icon: demoIcons.drawer, href: '/demo/drawer', group: 'Layout' },
+	{ id: 'tabs', label: 'Tabs', icon: demoIcons.tabs, href: '/demo/tabs', group: 'Layout' },
 	{ id: 'expand', label: 'Expand Panel', icon: demoIcons.expand, href: '/demo/expand', group: 'Layout' },
 	{ id: 'cards', label: 'Card', icon: demoIcons.card, href: '/demo/cards', group: 'Layout' },
 	{ id: 'separator', label: 'Separator', icon: demoIcons.separator, href: '/demo/cards#separator', group: 'Layout' },
