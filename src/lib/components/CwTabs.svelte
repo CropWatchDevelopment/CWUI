@@ -26,6 +26,8 @@
 		/** Unique within the tabs. The tab's element id is `${tabsId}-${id}`. */
 		id: T;
 		label: string;
+		/** Before the label: the URL of a one-colour SVG, drawn in the tab's text colour, or a snippet. */
+		icon?: string | Snippet;
 		/** What is shown while the tab is open. */
 		content?: Snippet;
 		/** The address of the tab's page, which makes the tab a link. For all tabs or for none. */
@@ -102,6 +104,19 @@
 	}
 </script>
 
+{#snippet face(tab: CwTabItem)}
+	{#if typeof tab.icon === 'function'}
+		<span class="cw-tabs__icon" aria-hidden="true">{@render tab.icon()}</span>
+	{:else if tab.icon}
+		<span
+			class="cw-tabs__icon cw-tabs__icon--image"
+			style={`--cw-tabs-icon:url("${tab.icon}")`}
+			aria-hidden="true"
+		></span>
+	{/if}
+	{tab.label}
+{/snippet}
+
 <div {id} class="cw-tabs {className}">
 	{#if links}
 		<nav
@@ -117,7 +132,7 @@
 					href={tab.href}
 					aria-current={tab.id === open?.id ? 'page' : undefined}
 				>
-					{tab.label}
+					{@render face(tab)}
 				</a>
 			{/each}
 		</nav>
@@ -144,7 +159,7 @@
 					onclick={() => show(tab)}
 					onkeydown={(event) => handleKeydown(event, position)}
 				>
-					{tab.label}
+					{@render face(tab)}
 				</button>
 			{/each}
 		</div>
@@ -184,6 +199,7 @@
 		display: inline-flex;
 		flex: none;
 		align-items: center;
+		gap: var(--cw-space-2);
 		min-height: 2.75rem;
 		padding: 0 var(--cw-space-4);
 		font-family: var(--cw-font-family);
@@ -241,7 +257,27 @@
 		background-color: var(--cw-bg-muted);
 	}
 
-	/* Forced colours drop the line and the fill that mark the open tab. */
+	.cw-tabs__icon {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+
+	.cw-tabs__icon--image {
+		background-color: currentColor;
+		-webkit-mask: var(--cw-tabs-icon) center / contain no-repeat;
+		mask: var(--cw-tabs-icon) center / contain no-repeat;
+	}
+
+	.cw-tabs__icon > :global(svg) {
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Forced colours drop the line and the fill that mark the open tab, and the icon's colour. */
 	@media (forced-colors: active) {
 		.cw-tabs__row > .cw-tabs__tab--open,
 		.cw-tabs__row > .cw-tabs__tab--open:hover {
@@ -249,6 +285,10 @@
 			color: HighlightText;
 			background-color: Highlight;
 			box-shadow: none;
+		}
+
+		.cw-tabs__icon--image {
+			forced-color-adjust: preserve-parent-color;
 		}
 	}
 

@@ -135,6 +135,28 @@ describe('CwTabs', () => {
 		expect(panel()?.textContent).toBe('Inside');
 	});
 
+	it.each([
+		['tabs', undefined],
+		['links', '/admin']
+	])('draws the icon of a tab before its label (%s)', (_, href) => {
+		const icon = 'data:image/svg+xml,receipt';
+		show({
+			tabs: [
+				{ id: 'image', label: 'Image', icon, href },
+				{ id: 'snippet', label: 'Snippet', icon: snippet('★'), href },
+				{ id: 'none', label: 'None', href }
+			]
+		});
+
+		const text = (id: string) => tab(id).textContent?.replace(/\s+/g, ' ').trim();
+		const image = tab('image').querySelector<HTMLElement>('.cw-tabs__icon');
+		expect(image?.style.getPropertyValue('--cw-tabs-icon')).toBe(`url("${icon}")`);
+		expect([text('image'), text('snippet'), text('none')]).toEqual(['Image', '★ Snippet', 'None']);
+		// Screen readers only hear the label.
+		expect(document.querySelectorAll('.cw-tabs__icon')).toHaveLength(2);
+		expect(document.querySelectorAll('.cw-tabs__icon[aria-hidden="true"]')).toHaveLength(2);
+	});
+
 	it('makes tabs with an address links, with the open page below', () => {
 		const pages = ['billing', 'audit'].map((id) => ({ id, label: id, href: `/admin/${id}` }));
 		show({ tabs: pages, value: 'audit', children: snippet('The audit log') });

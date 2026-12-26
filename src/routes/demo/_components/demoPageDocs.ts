@@ -2302,12 +2302,17 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 					'Give every tab an `href` and pass the open one as `value`. The tabs are then links, each page keeps its own address and loads only its own data. In a SvelteKit `+layout.svelte` the open page is `children`: hand it on.'
 			},
 			{
+				title: 'Put an icon before the label',
+				description:
+					'`icon` is optional: the URL of a one-colour SVG, which takes the colour of the text, or a snippet. Screen readers skip it.'
+			},
+			{
 				title: 'Name the tabs',
 				description: '`label` is what screen readers call the row of tabs ("Admin").'
 			}
 		],
 		apiRows: [
-			{ name: 'tabs', type: 'CwTabItem[]', description: 'The tabs, in order: `id`, `label`, and `content` or `href`.', required: true },
+			{ name: 'tabs', type: 'CwTabItem[]', description: 'The tabs, in order: `id`, `label`, an optional `icon`, and `content` or `href`.', required: true },
 			{ name: 'label', type: 'string', description: 'Name of the row of tabs for screen readers.', required: true },
 			{ name: 'value', type: 'string', description: 'Id of the open tab. Bindable. Without it the first tab opens; links then mark none.' },
 			{ name: 'onchange', type: '(value: string) => void', description: 'Called with the id of the tab that was opened. Not called for links.' },
