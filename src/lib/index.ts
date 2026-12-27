@@ -33,6 +33,9 @@ export { default as CwDliCard } from './components/DliCard.svelte';
 export { default as CwPPFDChart } from './components/CwPPFDChart.svelte';
 export { default as CwVPDChart } from './components/CwVPDChart.svelte';
 export { default as CwAboveBelowChart } from './components/CwAboveBelowChart.svelte';
+export { default as CwCompareTable } from './components/CwCompareTable.svelte';
+export { default as CwCompareDays } from './components/CwCompareDays.svelte';
+export { default as CwCompareHours } from './components/CwCompareHours.svelte';
 export { default as CwColoredArrowTimeline } from './components/CwColoredArrowTimeline.svelte';
 export { default as CwWindCompass } from './components/CwWindCompass.svelte';
 export { default as CwDateTimeRangePicker } from './components/CwDateTimeRangePicker.svelte';
@@ -116,6 +119,20 @@ export type { MetricColor } from './utils/metricColors.js';
 // ── Built-in component text (English, Japanese; English fallback) ─
 export { CW_LANGUAGES, CW_DEFAULT_LANGUAGE, cwLanguageFor, cwTextFor } from './i18n/cwLanguage.js';
 export type { CwLanguage, CwText } from './i18n/cwLanguage.js';
+export { cwCompareText, COMPARE_TEXT } from './components/cwCompareText.js';
+export type { CwCompareLabels } from './components/cwCompareText.js';
+export { cwCompareDifference } from './components/cwCompare.js';
+export type {
+	CwCompareDifference,
+	CwCompareDifferenceKind,
+	CwCompareDifferenceOptions,
+	CwCompareDirection,
+	CwComparePair,
+	CwCompareScale,
+	CwCompareSide
+} from './components/cwCompare.js';
+export type { CwCompareGroup, CwCompareRow } from './components/CwCompareTable.svelte';
+export type { CwCompareDaysRow } from './components/CwCompareDays.svelte';
 export { cwDliCardText, DLI_CARD_TEXT } from './components/dliCardText.js';
 export { cwRuleConditionText, RULE_CONDITION_TEXT } from './components/cwRuleConditionText.js';
 export { cwFieldStatus, cwDescribedBy, CW_FIELD_STATUS_LABELS } from './components/cwFieldStatus.js';

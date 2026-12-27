@@ -4861,6 +4861,40 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			}
 		]
 	},
+	'/demo/compare': {
+		summary:
+			'Three components that put two sensors, or two periods of one sensor, next to each other: CwCompareTable for the numbers, CwCompareDays for the daily values and CwCompareHours for the average day. The first side is always blue and the second orange.',
+		steps: [
+			{
+				title: 'Describe the two sides once',
+				description:
+					'`sides` is a pair of `{ name, detail }`, the same for all three. When both have the same name (one sensor, two periods), set `label` to what tells them apart, such as the dates: legends and tooltips use it.'
+			},
+			{
+				title: 'Choose how each difference is written',
+				description:
+					'The difference is the second value compared with the first. `difference: \'percent\'` suits amounts such as light, `differenceUnit: \'pts\'` suits percentages. Differences smaller than `same` get the equals mark.'
+			},
+			{
+				title: 'Use null for missing data',
+				description:
+					'A missing value shows as a dash without a mark. In CwCompareDays a dotted line jumps over the missing days.'
+			}
+		],
+		apiRows: [
+			{ name: 'sides', type: '[CwCompareSide, CwCompareSide]', description: '`name`, `detail` below it, and `label` for legends and tooltips.', required: true },
+			{ name: 'label', type: 'string', description: 'Name of the table or chart for screen readers.', required: true },
+			{ name: 'groups', type: 'CwCompareGroup[]', description: 'CwCompareTable: `id`, `title`, `icon` and `rows`. A row has `label`, `values`, `unit`, `note`, `digits`, `difference`, `differenceUnit` and `same`.' },
+			{ name: 'rows', type: 'CwCompareDaysRow[]', description: 'CwCompareDays: `label`, `unit`, `averages`, `series` (one value per day), `target`, `digits` and `scale`.' },
+			{ name: 'dayLabel', type: '(side: 0 | 1, day: number) => string', description: 'CwCompareDays: the date of a day, for the tooltip.' },
+			{ name: 'values', type: '[number[], number[]]', description: 'CwCompareHours: 24 values for each side, from midnight.' },
+			{ name: 'unit / digits', type: 'string / number', description: 'CwCompareHours: how values are written in the tooltip.' },
+			{ name: 'locale / labels', type: 'string / Partial<CwCompareLabels>', description: 'Language of the numbers and built-in text (English, Japanese), and your own strings.' },
+			{ name: '--cw-compare-1 / --cw-compare-2', type: 'color', description: 'Colours of the two sides.', defaultValue: '--cw-chart-cat-1 / -2' },
+			{ name: '--cw-compare-value-size', type: 'length', description: 'Size of the big numbers, for print.', defaultValue: '1.5rem' }
+		],
+		examples: []
+	},
 	'/demo/abovebelowchart': {
 		summary:
 			'CwAboveBelowChart is one panel for an all-in-one soil board: a thin light strip, the air readings above a ground line and the soil readings below it. Each reading shows its current value, a range bar and its low, average and high for the range, plus a status chip and target band when a growing target is given. Pointing at a part of a bar (now, average, low–high or target) names it in a tooltip, and each layer is marked on its top edge (Sky level, Air level, Ground level). It fits its container: wide, tablet and phone layouts.',

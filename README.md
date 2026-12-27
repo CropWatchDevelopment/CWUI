@@ -200,6 +200,9 @@ The script renders `scripts/style-guide/style-guide.html` with headless Chromium
 | **`CwDataTable<T>`** | Server-side data table — pagination or virtual scrolling, sorting, column search, external filters, page-size control, toolbar/row action slots, zebra striping |
 | **`CwLineChart`** | SVG line chart — primary/secondary series, named thresholds, alert markers, responsive, auto-scaling axes |
 | **`CwDonutChart`** | SVG donut chart — hover highlighting, center label, configurable thickness, legend |
+| **`CwCompareTable`** | Two sensors or two periods side by side — names left, both values big on the right, then the difference with an up, down or equals mark (`same` sets what counts as equal); rows in groups; units move under the names on a phone |
+| **`CwCompareDays`** | The same two day by day — per measurement a small two-line chart with target band and dotted gaps, and both averages; arrow keys and pointer show a day's values |
+| **`CwCompareHours`** | The average day of both — two 24-hour lines with the area between them in the colour of the warmer side |
 | **`CwPPFDChart`** | Horizontal PPFD range gauge — low/optimal/high zones, crop target band, live reading marker, dynamic scaling |
 | **`CwVPDChart`** | Temperature-by-RH VPD matrix — agriculture-style heatmap with selected target overlay and live climate cell |
 | **`CwChip`** | Badge/tag — 6 tones × 3 variants (`solid`/`soft`/`outline`), dismissible |

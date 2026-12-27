@@ -90,6 +90,7 @@ export const demoIcons = {
 	datalist: "M5 4h9M5 8h9M5 12h9M2 4h.01M2 8h.01M2 12h.01",
 	statcard:
 		"M3 3h10a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V4a1 1 0 011-1zM4.5 10l2.25-2.25 2 2L11.5 6.5",
+	compare: "M2.5 2.5h4.5v11H2.5zM9 2.5h4.5v11H9zM4 6h1.5M4 9h1.5M10.5 6H12M10.5 9H12",
 	arrowTimeline: "M1.5 9.5h11l2 2-2 2h-11l2-2zM7.5 9.5l2 2-2 2M2.5 4.5 5 7M7.5 4.5 10 7",
 };
 
@@ -161,6 +162,7 @@ export const demoNavItems: CwSideNavItem[] = [
 	{ id: 'ppfdchart', label: 'PPFD Chart', icon: demoIcons.ppfd, href: '/demo/ppfdchart', group: 'Charts' },
 	{ id: 'vpdchart', label: 'VPD Chart', icon: demoIcons.vpd, href: '/demo/vpdchart', group: 'Charts' },
 	{ id: 'abovebelowchart', label: 'Above & Below Chart', icon: demoIcons.aboveBelow, href: '/demo/abovebelowchart', group: 'Charts' },
+	{ id: 'compare', label: 'Compare', icon: demoIcons.compare, href: '/demo/compare', group: 'Charts' },
 	{ id: 'windcompass', label: 'Wind Compass', icon: demoIcons.wind, href: '/demo/windcompass', group: 'Charts' },
 	// ── Helpers ──
 	{ id: 'copy', label: 'Copy', icon: demoIcons.copy, href: '/demo/copy', group: 'Helpers' },
