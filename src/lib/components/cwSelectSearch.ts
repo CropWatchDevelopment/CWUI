@@ -25,6 +25,45 @@ export function filterBySearch<T extends { label: string }>(options: readonly T[
 	return options.filter((option) => normalizeSearchText(option.label).includes(wanted));
 }
 
+/** Links an option to a group; the groups themselves say how they are called. */
+export type SelectGroupKey = string | number;
+
+export interface SelectGroup {
+	/** Matches `group` of the options. */
+	value: SelectGroupKey;
+	/** Heading above the options of this group. */
+	label: string;
+}
+
+export interface SelectSection<T> {
+	/** Null for the options without a known group. */
+	group: SelectGroup | null;
+	options: T[];
+}
+
+/**
+ * The options the search finds under their groups, in the order of `groups`;
+ * options without a known group come last. A search that finds a group's
+ * label finds all of its options. Groups without options are left out.
+ */
+export function groupBySection<T extends { label: string; group?: SelectGroupKey }>(
+	options: readonly T[],
+	groups: readonly SelectGroup[] | undefined,
+	query = ''
+): SelectSection<T>[] {
+	const known = new Set(groups?.map((group) => group.value));
+	const sections: SelectSection<T>[] = (groups ?? []).map((group) => {
+		const inGroup = options.filter((option) => option.group === group.value);
+		return {
+			group,
+			options: matchesSearch(group.label, query) ? inGroup : filterBySearch(inGroup, query)
+		};
+	});
+	const rest = options.filter((option) => option.group === undefined || !known.has(option.group));
+	sections.push({ group: null, options: filterBySearch(rest, query) });
+	return sections.filter((section) => section.options.length > 0);
+}
+
 /**
  * The first option that is not disabled, looking from `start` in the
  * direction of `step`. -1 when there is none.

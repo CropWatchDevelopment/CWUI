@@ -11,12 +11,20 @@
 		type CwFieldStatusLabels,
 		type CwFieldStatusProps
 	} from './cwFieldStatus.js';
-	import { activeIndexFor, filterBySearch, firstEnabledIndex } from './cwSelectSearch.js';
+	import {
+		activeIndexFor,
+		firstEnabledIndex,
+		groupBySection,
+		type SelectGroup,
+		type SelectGroupKey
+	} from './cwSelectSearch.js';
 
 	interface Option {
 		label: string;
 		value: string;
 		disabled?: boolean;
+		/** Links this option to one of `groups`. Without a known group it comes last, without a heading. */
+		group?: SelectGroupKey;
 	}
 
 	interface CwDropdownLabels extends CwFieldStatusLabels {
@@ -28,6 +36,8 @@
 
 	interface Props extends CwFieldStatusProps {
 		options: Option[];
+		/** Headings to list the options under, in this order. The closed box shows the group behind the chosen option. */
+		groups?: SelectGroup[];
 		value?: string;
 		name?: string;
 		/** Native id placed on the trigger (and the label's `for`). Falls back to an auto-generated id. */
@@ -45,7 +55,7 @@
 		size?: CwSize;
 		/** Override built-in English strings. */
 		labels?: Partial<CwDropdownLabels>;
-		/** Show a search field at the top of the open list that filters the options by their label. */
+		/** Show a search field at the top of the open list that filters the options by their label and group. */
 		searchable?: boolean;
 		searchPlaceholder?: string;
 		/** Shown in the list when the search finds nothing. */
@@ -63,6 +73,7 @@
 
 	let {
 		options,
+		groups,
 		value = $bindable(''),
 		name,
 		id,
@@ -115,8 +126,13 @@
 
 	const selectedOption = $derived(options.find((o) => o.value === value));
 	const displayText = $derived(selectedOption?.label ?? placeholder);
-	/** The options in the open list: all of them, or the ones the search finds. */
-	const visibleOptions = $derived(searchable ? filterBySearch(options, query) : options);
+	const selectedGroup = $derived(
+		selectedOption?.group === undefined ? undefined : groups?.find((g) => g.value === selectedOption.group)
+	);
+	/** The open list: all options, or the ones the search finds, under their groups. */
+	const sections = $derived(groupBySection(options, groups, searchable ? query : ''));
+	/** The same options from top to bottom, for the keyboard. */
+	const visibleOptions = $derived(sections.flatMap((section) => section.options));
 	const hasActions = $derived((actions?.length ?? 0) > 0 || !!rightSlot);
 	const activeId = $derived(
 		open && activeIndex >= 0 && activeIndex < visibleOptions.length ? `${uid}-option-${activeIndex}` : undefined
@@ -170,9 +186,10 @@
 		typeahead += key.toLowerCase();
 		typeaheadTimer = setTimeout(() => (typeahead = ''), 500);
 		const start = Math.max(activeIndex, 0);
-		const ordered = [...options.keys()].map((k) => (k + start + (typeahead.length === 1 ? 1 : 0)) % options.length);
+		const list = visibleOptions;
+		const ordered = [...list.keys()].map((k) => (k + start + (typeahead.length === 1 ? 1 : 0)) % list.length);
 		const match = ordered.find(
-			(i) => !options[i].disabled && options[i].label.toLowerCase().startsWith(typeahead)
+			(i) => !list[i].disabled && list[i].label.toLowerCase().startsWith(typeahead)
 		);
 		if (match !== undefined) {
 			if (!open) openList();
@@ -344,6 +361,36 @@
 	});
 </script>
 
+{#snippet optionRows(rows: Option[], alt: boolean)}
+	{#each rows as opt (opt.value)}
+		{@const i = visibleOptions.indexOf(opt)}
+		<!-- Focus stays on the trigger, or on the search field (aria-activedescendant); options are pointer targets only. -->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<li
+			id="{uid}-option-{i}"
+			role="option"
+			class="cw-dropdown__option"
+			class:cw-dropdown__option--alt={alt}
+			class:cw-dropdown__option--active={i === activeIndex}
+			class:cw-dropdown__option--selected={opt.value === value}
+			class:cw-dropdown__option--disabled={opt.disabled}
+			aria-selected={opt.value === value}
+			aria-disabled={opt.disabled || undefined}
+			onclick={() => select(opt)}
+			onpointermove={() => {
+				if (!opt.disabled) activeIndex = i;
+			}}
+		>
+			<span class="cw-dropdown__option-label">{opt.label}</span>
+			{#if opt.value === value}
+				<svg class="cw-dropdown__check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			{/if}
+		</li>
+	{/each}
+{/snippet}
+
 <div
 	bind:this={rootRef}
 	class="cw-dropdown cw-dropdown--{size} {className}"
@@ -393,7 +440,7 @@
 			onclick={toggle}
 			onkeydown={handleKeydown}
 		>
-			<span class="cw-dropdown__text">{displayText}</span>
+			<span class="cw-dropdown__text">{displayText}{#if selectedGroup}<span class="cw-dropdown__text-group">&nbsp;· {selectedGroup.label}</span>{/if}</span>
 			{#if hasActions}
 				<!-- Room for the actions, which lie on top of the trigger: a button cannot contain buttons. -->
 				<span class="cw-dropdown__actions-space" style:width="{actionsWidth}px" aria-hidden="true"></span>
@@ -442,30 +489,24 @@
 				aria-labelledby={label ? `${uid}-label` : undefined}
 				aria-label={label ? undefined : ariaLabel}
 			>
-				{#each visibleOptions as opt, i (opt.value)}
-					<!-- Focus stays on the trigger, or on the search field (aria-activedescendant); options are pointer targets only. -->
-					<!-- svelte-ignore a11y_click_events_have_key_events -->
-					<li
-						id="{uid}-option-{i}"
-						role="option"
-						class="cw-dropdown__option"
-						class:cw-dropdown__option--active={i === activeIndex}
-						class:cw-dropdown__option--selected={opt.value === value}
-						class:cw-dropdown__option--disabled={opt.disabled}
-						aria-selected={opt.value === value}
-						aria-disabled={opt.disabled || undefined}
-						onclick={() => select(opt)}
-						onpointermove={() => {
-							if (!opt.disabled) activeIndex = i;
-						}}
-					>
-						<span class="cw-dropdown__option-label">{opt.label}</span>
-						{#if opt.value === value}
-							<svg class="cw-dropdown__check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-								<path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-							</svg>
-						{/if}
-					</li>
+				{#each sections as section, s (section.group?.value ?? '')}
+					{#if section.group}
+						<li role="presentation" class="cw-dropdown__group">
+							<ul role="group" class="cw-dropdown__group-list" aria-labelledby="{uid}-group-{s}">
+								<li
+									id="{uid}-group-{s}"
+									role="presentation"
+									class="cw-dropdown__group-header"
+									class:cw-dropdown__group-header--alt={s % 2 === 1}
+								>
+									{section.group.label}
+								</li>
+								{@render optionRows(section.options, s % 2 === 1)}
+							</ul>
+						</li>
+					{:else}
+						{@render optionRows(section.options, false)}
+					{/if}
 				{:else}
 					<li class="cw-dropdown__empty" role="presentation">
 						{options.length === 0 ? text.empty : noResultsLabel}
@@ -569,6 +610,10 @@
 		white-space: nowrap;
 	}
 
+	.cw-dropdown__text-group {
+		color: var(--cw-text-muted);
+	}
+
 	.cw-dropdown__chevron {
 		width: 1rem;
 		height: 1rem;
@@ -648,6 +693,42 @@
 		overflow-y: auto;
 	}
 
+	/* ── Groups, as in CwMultiSelect ───────── */
+	.cw-dropdown__group,
+	.cw-dropdown__group-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.cw-dropdown__group + .cw-dropdown__group {
+		margin-top: var(--cw-space-1);
+	}
+
+	.cw-dropdown__group-header {
+		padding: var(--cw-space-2) var(--cw-space-3) var(--cw-space-1);
+		font-size: var(--cw-text-xs);
+		font-weight: var(--cw-font-semibold);
+		color: var(--cw-text-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		cursor: default;
+		user-select: none;
+	}
+
+	.cw-dropdown__group-header--alt,
+	.cw-dropdown__option.cw-dropdown__option--alt {
+		background-color: color-mix(in srgb, var(--cw-text-primary) 5%, transparent);
+		border-radius: 0;
+		margin-left: calc(var(--cw-space-1) * -1);
+		margin-right: calc(var(--cw-space-1) * -1);
+		padding-left: calc(var(--cw-space-3) + var(--cw-space-1));
+		padding-right: calc(var(--cw-space-3) + var(--cw-space-1));
+	}
+
 	.cw-dropdown__option {
 		display: flex;
 		align-items: center;
@@ -667,7 +748,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	.cw-dropdown__option--active {
+	.cw-dropdown__option.cw-dropdown__option--active {
 		background-color: var(--cw-option-hover-bg);
 	}
 
@@ -711,6 +792,10 @@
 		background-color: var(--cw-control-bg-readonly);
 		border-color: var(--cw-border-muted);
 		cursor: not-allowed;
+	}
+
+	.cw-dropdown--disabled .cw-dropdown__text-group {
+		color: inherit;
 	}
 
 	.cw-dropdown--disabled .cw-dropdown__label {

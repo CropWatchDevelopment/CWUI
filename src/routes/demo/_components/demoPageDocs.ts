@@ -1234,7 +1234,8 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			}
 		],
 		apiRows: [
-			{ name: 'options', type: 'Array<{ label: string; value: string; disabled?: boolean }>', description: 'Items shown in the dropdown list.', required: true },
+			{ name: 'options', type: 'Array<{ label: string; value: string; disabled?: boolean; group?: string | number }>', description: 'Items shown in the dropdown list.', required: true },
+			{ name: 'groups', type: 'Array<{ value: string | number; label: string }>', description: 'Headings to list the options under. An option belongs to the group whose `value` equals its `group`.' },
 			{
 				name: 'value',
 				type: 'string',

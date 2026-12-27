@@ -60,6 +60,36 @@
 	bind:value={device}
 />`;
 
+	const locations = [
+		{ value: 1, label: 'Greenhouse 1' },
+		{ value: 2, label: 'Greenhouse 2' },
+		{ value: 3, label: '冷凍庫' }
+	];
+	const sensors = [
+		{ label: 'Air', value: 'g1-air', group: 1 },
+		{ label: 'Soil', value: 'g1-soil', group: 1 },
+		{ label: 'Air', value: 'g2-air', group: 2 },
+		{ label: 'Soil', value: 'g2-soil', group: 2 },
+		{ label: 'Pump', value: 'g2-pump', group: 2, disabled: true },
+		{ label: 'センサー A1', value: 'f-a1', group: 3 },
+		{ label: 'Spare sensor', value: 'spare' }
+	];
+	let sensor = $state('g2-soil');
+
+	const groupsExample = `<CwDropdown
+	options={[
+		{ label: 'Air', value: 'g1-air', group: 1 },
+		{ label: 'Air', value: 'g2-air', group: 2 }
+	]}
+	groups={[
+		{ value: 1, label: 'Greenhouse 1' },
+		{ value: 2, label: 'Greenhouse 2' }
+	]}
+	label="Sensor"
+	searchable
+	bind:value={sensor}
+/>`;
+
 	const actionsExample = `<!-- Icon buttons: a label (also the tooltip), an icon and what to do. -->
 <CwDropdown
 	{options}
@@ -177,6 +207,18 @@
 		also start typing while the closed field has focus.
 	</p>
 	<DemoCodeExample code={searchExample} title="Searchable dropdown" />
+</section>
+
+<section class="demo-section">
+	<h3>Groups</h3>
+	<div class="demo-grid">
+		<CwDropdown options={sensors} groups={locations} label="Sensor" searchable bind:value={sensor} />
+	</div>
+	<p class="demo-hint">
+		The groups come in the order you give; options without one come last. The search also finds a
+		group by its name, and the closed box shows the group behind the chosen option.
+	</p>
+	<DemoCodeExample code={groupsExample} title="Dropdown with groups" />
 </section>
 
 <section class="demo-section">

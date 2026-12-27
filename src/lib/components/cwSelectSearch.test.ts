@@ -3,6 +3,7 @@ import {
 	activeIndexFor,
 	filterBySearch,
 	firstEnabledIndex,
+	groupBySection,
 	matchesSearch,
 	normalizeSearchText
 } from './cwSelectSearch.js';
@@ -99,5 +100,46 @@ describe('activeIndexFor', () => {
 
 	it('answers -1 for an empty list', () => {
 		expect(activeIndexFor([], 'a')).toBe(-1);
+	});
+});
+
+describe('groupBySection', () => {
+	const groups = [
+		{ value: 2, label: 'House 2' },
+		{ value: 1, label: 'House 1' },
+		{ value: 3, label: 'Empty' }
+	];
+	const options = [
+		{ label: 'Air', group: 1 },
+		{ label: 'Soil', group: 2 },
+		{ label: 'Lost', group: 9 },
+		{ label: 'Air 2', group: 2 },
+		{ label: 'Loose' }
+	];
+	const found = (query?: string) =>
+		groupBySection(options, groups, query).map((section) => [
+			section.group?.label ?? null,
+			...section.options.map((option) => option.label)
+		]);
+
+	it('lists the options under their groups, in the order of the groups', () => {
+		expect(found()).toEqual([
+			['House 2', 'Soil', 'Air 2'],
+			['House 1', 'Air'],
+			[null, 'Lost', 'Loose']
+		]);
+	});
+
+	it('searches options and group names', () => {
+		expect(found('air')).toEqual([
+			['House 2', 'Air 2'],
+			['House 1', 'Air']
+		]);
+		expect(found('house 2')).toEqual([['House 2', 'Soil', 'Air 2']]);
+		expect(found('nothing')).toEqual([]);
+	});
+
+	it('is one plain list without groups', () => {
+		expect(groupBySection(options, undefined)).toEqual([{ group: null, options }]);
 	});
 });
