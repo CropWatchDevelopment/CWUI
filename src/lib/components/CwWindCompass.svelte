@@ -147,6 +147,7 @@
 </script>
 
 <script lang="ts">
+	import type { Snippet } from "svelte";
 	import type {
 		CwNoDataMessage,
 		CwWindDirectionConvention,
@@ -192,6 +193,14 @@
 		 * if both `direction` and `speed` are missing.
 		 */
 		noData?: CwNoDataMessage;
+		/**
+		 * `"card"` (default) is the framed instrument with its reading and digital
+		 * readout. `"plain"` has no frame of its own, for use inside a card: a title
+		 * row with the Beaufort pill above a flat dial in the theme's accent colour.
+		 */
+		variant?: "card" | "plain";
+		/** Icon before the title of the `"plain"` variant. */
+		icon?: Snippet;
 		/** Hide the arrow and values while data is loading. */
 		loading?: boolean;
 		/** BCP 47 locale for numbers and dates. Defaults to the runtime locale. */
@@ -213,6 +222,8 @@
 		showSummary = true,
 		cardinal = $bindable(""),
 		noData,
+		variant = "card",
+		icon,
 		loading = false,
 		locale,
 		labels = {},
@@ -229,6 +240,7 @@
 	});
 
 	const uid = $props.id();
+	const plain = $derived(variant === "plain");
 
 	/* ── Beaufort table (m/s thresholds) ──────────────────── */
 	type BeaufortTone =
@@ -474,7 +486,7 @@
 	const svgScale = $derived(VIEWBOX / Math.max(1, size));
 	const degLabelSize = $derived(Math.max(12, 11 * svgScale));
 	const cardinalSize = $derived(Math.max(19, 13 * svgScale));
-	const showDegLabels = $derived(size >= 240);
+	const showDegLabels = $derived(size >= (plain ? 180 : 240));
 
 	function formatUpdatedAt(value: string | Date | number): string {
 		try {
@@ -555,6 +567,7 @@
 <section
 	class={[
 		"cw-wind-compass",
+		plain && "cw-wind-compass--plain",
 		"cw-no-data-host",
 		hasNoData && "cw-no-data-host--active",
 		className,
@@ -565,9 +578,13 @@
 >
 	<header class="cw-wind-compass__header">
 		<div class="cw-wind-compass__header-copy">
-			<p class="cw-wind-compass__eyebrow">{l.eyebrow}</p>
+			{#if !plain}
+				<p class="cw-wind-compass__eyebrow">{l.eyebrow}</p>
+			{/if}
 			<div class="cw-wind-compass__title-row">
-				<h3 id="{uid}-title" class="cw-wind-compass__title">{heading}</h3>
+				<h3 id="{uid}-title" class="cw-wind-compass__title">
+					{#if plain}{@render icon?.()}{/if}{heading}
+				</h3>
 				{#if hasSpeed}
 					<span
 						class={[
@@ -584,21 +601,23 @@
 			{/if}
 		</div>
 
-		<div class="cw-wind-compass__reading">
-			<span class="cw-wind-compass__reading-label"
-				>{l.readingLabel(conventionWord)}</span
-			>
-			<strong class="cw-wind-compass__reading-direction"
-				>{formattedDirection}</strong
-			>
-			<small class="cw-wind-compass__reading-cardinal"
-				>{directionCardinal}</small
-			>
-			<small>{formattedSpeed}</small>
-			{#if updatedAt}
-				<small>{l.updatedLabel(updatedAt)}</small>
-			{/if}
-		</div>
+		{#if !plain}
+			<div class="cw-wind-compass__reading">
+				<span class="cw-wind-compass__reading-label"
+					>{l.readingLabel(conventionWord)}</span
+				>
+				<strong class="cw-wind-compass__reading-direction"
+					>{formattedDirection}</strong
+				>
+				<small class="cw-wind-compass__reading-cardinal"
+					>{directionCardinal}</small
+				>
+				<small>{formattedSpeed}</small>
+				{#if updatedAt}
+					<small>{l.updatedLabel(updatedAt)}</small>
+				{/if}
+			</div>
+		{/if}
 	</header>
 
 	<div class="cw-wind-compass__dial-shell">
@@ -785,24 +804,26 @@
 			/>
 		</svg>
 
-		<div class="cw-wind-compass__readout-panel" aria-hidden="true">
-			<div class="cw-wind-compass__readout-primary">
-				<span class="cw-wind-compass__readout-value">
-					{formattedSpeedValue}
-				</span>
-				<span class="cw-wind-compass__readout-unit">{unit}</span>
-			</div>
-			{#if secondaryShown}
-				<div class="cw-wind-compass__readout-secondary">
-					<span class="cw-wind-compass__readout-secondary-value">
-						{secondarySpeedValue}
+		{#if !plain}
+			<div class="cw-wind-compass__readout-panel" aria-hidden="true">
+				<div class="cw-wind-compass__readout-primary">
+					<span class="cw-wind-compass__readout-value">
+						{formattedSpeedValue}
 					</span>
-					<span class="cw-wind-compass__readout-secondary-unit">
-						{secondaryUnit}
-					</span>
+					<span class="cw-wind-compass__readout-unit">{unit}</span>
 				</div>
-			{/if}
-		</div>
+				{#if secondaryShown}
+					<div class="cw-wind-compass__readout-secondary">
+						<span class="cw-wind-compass__readout-secondary-value">
+							{secondarySpeedValue}
+						</span>
+						<span class="cw-wind-compass__readout-secondary-unit">
+							{secondaryUnit}
+						</span>
+					</div>
+				{/if}
+			</div>
+		{/if}
 
 		<p id="{uid}-summary" class="cw-wind-compass__sr-summary">
 			{srSummary}
@@ -1284,6 +1305,62 @@
 	.cw-wind-compass__stat--storm {
 		border-color: var(--cw-tone-danger-solid-bg);
 		background: var(--cw-tone-danger-bg-subtle);
+	}
+
+	/* ── Plain variant: no frame, a flat dial in the accent colour ── */
+	.cw-wind-compass.cw-wind-compass--plain {
+		--cw-wind-bezel-hi: color-mix(in srgb, var(--cw-gray-800) 68%, var(--cw-gray-950));
+		--cw-wind-bezel-lo: var(--cw-gray-900);
+		--cw-wind-bezel-stroke: var(--cw-border-muted);
+		--cw-wind-face-hi: var(--cw-gray-800);
+		--cw-wind-face-lo: color-mix(in srgb, var(--cw-gray-800) 50%, var(--cw-gray-900));
+		--cw-wind-ring: var(--cw-border-muted);
+		--cw-wind-tick: var(--cw-gray-400);
+		--cw-wind-arrow-hi: var(--cw-primary-200);
+		--cw-wind-arrow-lo: var(--cw-primary-500);
+		--cw-wind-arrow-tail: var(--cw-primary-500);
+		--cw-wind-hub-dot: var(--cw-primary-300);
+		--cw-wind-heading-bug: var(--cw-primary-300);
+
+		gap: var(--cw-space-3);
+		padding: 0;
+		background: none;
+		border: none;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.cw-wind-compass--plain .cw-wind-compass__header-copy {
+		width: 100%;
+		max-width: none;
+	}
+
+	.cw-wind-compass--plain .cw-wind-compass__title-row {
+		justify-content: space-between;
+	}
+
+	.cw-wind-compass--plain .cw-wind-compass__title {
+		display: flex;
+		align-items: center;
+		gap: var(--cw-space-2);
+	}
+
+	.cw-wind-compass--plain .cw-wind-compass__beaufort-pill {
+		padding: var(--cw-space-1) 0.625rem;
+		border-color: transparent;
+		font-weight: var(--cw-font-medium);
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.cw-wind-compass--plain .cw-wind-compass__dial-shell {
+		padding: 0;
+	}
+
+	.cw-wind-compass--plain .cw-wind-compass__dial {
+		height: auto;
+		aspect-ratio: 1;
+		filter: none;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

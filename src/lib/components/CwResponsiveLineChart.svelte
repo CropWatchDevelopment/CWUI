@@ -412,6 +412,12 @@
 		showLegendStats?: boolean;
 		/** Show the legend at all. */
 		showLegend?: boolean;
+		/**
+		 * `"chips"` (default) shows a bordered chip per series with its axis and
+		 * latest value. `"plain"` is a centred key: a line swatch and the label.
+		 * Both show and hide their series when pressed.
+		 */
+		legendStyle?: 'chips' | 'plain';
 		/** Show anomaly markers (z-score > 2.5σ within view). */
 		showAnomalies?: boolean;
 		/** Show series threshold lines. */
@@ -455,6 +461,7 @@
 		initialHidden = [],
 		showLegendStats = true,
 		showLegend = true,
+		legendStyle = 'chips',
 		showAnomalies = true,
 		showThresholds = true,
 		showDataGaps = true,
@@ -756,7 +763,7 @@
 		// impossible reading. We only ever cap downward — a metric sitting well
 		// below 100% keeps its tighter, data-fitted scale.
 		const cap = isPercentageSeries(s) ? 100 : Infinity;
-		const r = niceY(lo - pad, Math.min(hi + pad, cap), targetTicks ?? (compact ? 4 : 5));
+		const r = niceY(s.nonNegative ? Math.max(lo - pad, 0) : lo - pad, Math.min(hi + pad, cap), targetTicks ?? (compact ? 4 : 5));
 		if (r.hi > cap) {
 			r.hi = cap;
 			r.ticks = r.ticks.filter((t) => t <= cap);
@@ -949,7 +956,10 @@
 		ctx.textBaseline = 'top';
 		ctx.textAlign = 'center';
 		for (const t of timeTicks) {
-			ctx.fillText(fmtTime(t, timeMode, locale), xS(t), plot.y + plot.h + 4);
+			const label = fmtTime(t, timeMode, locale);
+			// A tick near either end keeps its whole label on the canvas.
+			const half = ctx.measureText(label).width / 2;
+			ctx.fillText(label, Math.max(half, Math.min(xS(t), W - half)), plot.y + plot.h + 4);
 		}
 
 		// Collect every visible tick label, then run a minimum-gap pass per side
@@ -1704,7 +1714,9 @@
 	bind:this={rootEl}
 	class="cw-rlc cw-no-data-host cw-rlc--{resolvedLayout} cw-rlc--{resolvedTheme} {isXs
 		? 'cw-rlc--xs'
-		: ''} {bare ? 'cw-rlc--bare' : ''} {className}"
+		: ''} {bare ? 'cw-rlc--bare' : ''} {legendStyle === 'plain'
+		? 'cw-rlc--plain-legend'
+		: ''} {className}"
 	class:cw-no-data-host--active={hasNoData}
 	data-theme={forcedTheme}
 	aria-busy={loading || undefined}
@@ -1815,9 +1827,11 @@
 
 	{#if showLegend}
 		<div class="cw-rlc__legend">
-			<div class="cw-rlc__legend-heading">
-				{l.sensorsOnOf(series.length - hidden.length, series.length)}
-			</div>
+			{#if legendStyle === 'chips'}
+				<div class="cw-rlc__legend-heading">
+					{l.sensorsOnOf(series.length - hidden.length, series.length)}
+				</div>
+			{/if}
 			<div class="cw-rlc__chips">
 				{#each series as s (s.id)}
 					{@const on = !hidden.includes(s.id)}
@@ -1841,7 +1855,7 @@
 						<span class="cw-rlc__chip-text">
 							<span class="cw-rlc__chip-headline">
 								<span class="cw-rlc__chip-label">{s.label}</span>
-								{#if side}
+								{#if side && legendStyle === 'chips'}
 									<span
 										class="cw-rlc__chip-axis"
 										title={side === 'left' ? l.axisLeft : l.axisRight}
@@ -1851,7 +1865,7 @@
 									</span>
 								{/if}
 							</span>
-							{#if showLegendStats}
+							{#if showLegendStats && legendStyle === 'chips'}
 								<span class="cw-rlc__chip-stats">
 									<span><em>{l.statMin}</em>{fmtValue(st?.min, s.decimals ?? 1, locale)}</span>
 									<span><em>{l.statAvg}</em>{fmtValue(st?.avg, s.decimals ?? 1, locale)}</span>
@@ -1859,10 +1873,12 @@
 								</span>
 							{/if}
 						</span>
-						<span class="cw-rlc__chip-last">
-							<span class="cw-rlc__chip-last-value">{fmtValue(st?.last, s.decimals ?? 1, locale)}</span>
-							{#if s.unit}<span class="cw-rlc__chip-last-unit">{s.unit}</span>{/if}
-						</span>
+						{#if legendStyle === 'chips'}
+							<span class="cw-rlc__chip-last">
+								<span class="cw-rlc__chip-last-value">{fmtValue(st?.last, s.decimals ?? 1, locale)}</span>
+								{#if s.unit}<span class="cw-rlc__chip-last-unit">{s.unit}</span>{/if}
+							</span>
+						{/if}
 					</button>
 				{/each}
 			</div>
@@ -1905,7 +1921,7 @@
 		border-radius: var(--cw-radius-2xl);
 		border: 1px solid var(--cw-chart-card-border);
 		box-shadow: var(--cw-chart-card-shadow);
-		min-height: 280px;
+		min-height: var(--cw-chart-min-height, 280px);
 		overflow: hidden;
 	}
 	.cw-rlc--bare {
@@ -2312,7 +2328,7 @@
 	.cw-rlc--xs {
 		padding: var(--cw-space-2);
 		gap: var(--cw-space-2);
-		min-height: 240px;
+		min-height: var(--cw-chart-min-height, 240px);
 	}
 	.cw-rlc--xs .cw-rlc__title {
 		font-size: var(--cw-text-sm);
@@ -2322,6 +2338,38 @@
 	}
 	.cw-rlc--xs .cw-rlc__plot-wrap {
 		min-height: 120px;
+	}
+
+	/* ── Plain legend: a centred key, at every width ── */
+	.cw-rlc.cw-rlc--plain-legend .cw-rlc__chips {
+		justify-content: center;
+		gap: var(--cw-space-1) var(--cw-space-4);
+	}
+	.cw-rlc.cw-rlc--plain-legend .cw-rlc__chip {
+		gap: var(--cw-space-2);
+		padding: 0 var(--cw-space-1);
+		min-height: var(--cw-hit-target-min);
+		background: transparent;
+		border: none;
+		border-radius: var(--cw-radius-sm);
+		box-shadow: none;
+		color: var(--cw-text-secondary);
+	}
+	.cw-rlc.cw-rlc--plain-legend .cw-rlc__chip:disabled {
+		cursor: default;
+	}
+	.cw-rlc.cw-rlc--plain-legend .cw-rlc__chip:not(:disabled):hover {
+		background: var(--cw-bg-muted);
+	}
+	.cw-rlc.cw-rlc--plain-legend .cw-rlc__chip-label {
+		max-width: none;
+		font-size: 0.8125rem;
+		font-weight: var(--cw-font-medium);
+	}
+	.cw-rlc.cw-rlc--plain-legend .cw-rlc__chip-swatch {
+		width: 1.375rem;
+		height: 0.25rem;
+		border-radius: var(--cw-radius-full);
 	}
 
 	/* Bare mode never pads, whatever the layout class. */

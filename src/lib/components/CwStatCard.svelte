@@ -10,6 +10,8 @@
 		stats: CwStatCardData;
 		/** Unit shown after values (e.g. "°C", "%", "ppm") */
 		unit?: string;
+		/** Most decimals shown, for units with small steps (bar, psi). Default 1. */
+		decimals?: number;
 		/** Accent colour for the avg dot and highlighted value. Must meet text contrast on the surface. */
 		accentColor?: string;
 		/** Whether the card can be expanded to show details */
@@ -30,6 +32,7 @@
 		title,
 		stats,
 		unit = "",
+		decimals = 1,
 		accentColor = "var(--cw-accent-text)",
 		expandable = true,
 		headingLevel = 3,
@@ -68,9 +71,9 @@
 
 	let expanded = $state(false);
 
-	/** Summary values: at most one decimal. */
+	/** Summary values: at most `decimals` decimals. */
 	function fmt(v: number | undefined | null): string {
-		return formatCwNumber(v, { maximumFractionDigits: 1, locale });
+		return formatCwNumber(v, { maximumFractionDigits: decimals, locale });
 	}
 
 	function fmtUnit(v: number | undefined | null): string {
@@ -100,7 +103,7 @@
 	const deltaFromAverage = $derived.by(() => {
 		if (stats.lastReading == null || stats.avg == null) return null;
 		// Round to the displayed precision so the arrow always agrees with the number.
-		return Math.round((stats.lastReading - stats.avg) * 10) / 10;
+		return Math.round((stats.lastReading - stats.avg) * 10 ** decimals) / 10 ** decimals;
 	});
 
 	const deltaState = $derived.by<"above" | "below" | "at" | null>(() => {
@@ -115,7 +118,7 @@
 			? ""
 			: joinCwUnit(
 					formatCwNumber(deltaFromAverage, {
-						maximumFractionDigits: 1,
+						maximumFractionDigits: decimals,
 						signed: true,
 						locale,
 					}),

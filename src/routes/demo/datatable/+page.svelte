@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CwDataTable, CwButton, CwDuration } from '$lib/index.js';
+	import { CwCard, CwDataTable, CwButton, CwDuration } from '$lib/index.js';
 	import type { CwColumnDef, CwTableQuery, CwTableResult } from '$lib/index.js';
 	import DemoCodeExample from '../_components/DemoCodeExample.svelte';
 
@@ -456,6 +456,28 @@ async function updateRow(row: Device) {
 		searchable
 		pageSize={25}
 	/>
+</section>
+
+<section class="demo-section">
+	<h3>Excerpt inside a card</h3>
+	<p class="demo-hint">
+		<code>bare</code> drops the frame, so the card is the frame;
+		<code>showToolbar={false}</code> hides the search, page size and options menu.
+	</p>
+	<CwCard padded={false}>
+		<CwDataTable
+			columns={readingColumns}
+			loadData={async (query) => ({
+				...(await loadReadings({ ...query, page: 1, pageSize: 5 })),
+				total: 5
+			})}
+			rowKey="id"
+			gridId="demo_datatable_excerpt_grid"
+			pageSize={5}
+			bare
+			showToolbar={false}
+		/>
+	</CwCard>
 </section>
 
 <section class="demo-section">

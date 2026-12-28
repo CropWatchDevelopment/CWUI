@@ -193,6 +193,16 @@
 		/** Available page-size options shown in the toolbar dropdown */
 		pageSizeOptions?: number[];
 		searchable?: boolean;
+		/**
+		 * Shows the toolbar (search, page size, options menu). Turn it off for a short
+		 * excerpt of a longer table. Default: true
+		 */
+		showToolbar?: boolean;
+		/**
+		 * No frame, shadow or background of its own, for a table that fills a card.
+		 * Set `--cw-datatable-head-bg` to tint the header row. Default: false
+		 */
+		bare?: boolean;
 		/** Snippet rendered at the right side of the toolbar for custom action controls. */
 		actionsHeader?: Snippet;
 		/** Deprecated alias for `actionsHeader`; kept for compatibility. */
@@ -260,6 +270,8 @@
 		totalItems,
 		pageSizeOptions = [10, 20, 50, 100],
 		searchable = true,
+		showToolbar = true,
+		bare = false,
 		actionsHeader,
 		toolbarActions,
 		cell,
@@ -1181,6 +1193,7 @@
 	class:cw-data-table--fill-parent={fillParent}
 	class:cw-data-table--virtual={virtualScroll}
 	class:cw-data-table--compact={density === "compact"}
+	class:cw-data-table--bare={bare}
 	data-view-size={viewSize ?? undefined}
 	bind:clientWidth={containerWidth}
 >
@@ -1266,102 +1279,104 @@
 		</svg>
 	{/snippet}
 
-	<div class="cw-data-table__toolbar">
-		{#if searchable}
-			<div class="cw-data-table__search-wrapper">
-				<CwSearchInput
-					value={search}
-					placeholder={l.searchPlaceholder}
-					oninput={handleSearch}
-					debounceMs={0}
-				/>
-			</div>
-		{/if}
-
-		<span class="cw-data-table__toolbar-spacer"></span>
-
-		<div class="cw-data-table__toolbar-end">
-			{#if sortableColumns.length > 0}
-				<div class="cw-data-table__mobile-sort">
-					<CwDropdown
-						options={mobileSortOptions}
-						value={mobileSortValue}
-						onchange={handleMobileSortChange}
+	{#if showToolbar}
+		<div class="cw-data-table__toolbar">
+			{#if searchable}
+				<div class="cw-data-table__search-wrapper">
+					<CwSearchInput
+						value={search}
+						placeholder={l.searchPlaceholder}
+						oninput={handleSearch}
+						debounceMs={0}
 					/>
 				</div>
 			{/if}
 
-			<div class="cw-data-table__page-size">
-				<CwDropdown
-					options={pageSizeOptions.map((n) => ({
-						label: virtualScroll
-							? l.pageSizeBatchOption(n)
-							: l.pageSizeOption(n),
-						value: String(n),
-					}))}
-					value={pageSizeStr}
-					onchange={handlePageSizeChange}
-				/>
-			</div>
+			<span class="cw-data-table__toolbar-spacer"></span>
 
-			<div class="cw-data-table__toolbar-actions">
-				{#if toolbarActionsSnippet}
-					{@render toolbarActionsSnippet()}
-				{/if}
-			</div>
-			<div class="cw-data-table__toolbar-menu" bind:this={toolbarMenuRef}>
-				<CwButton
-					variant="ghost"
-					size="sm"
-					type="button"
-					aria-label={l.toolbarMenu}
-					aria-expanded={toolbarMenuOpen}
-					aria-haspopup="menu"
-					aria-controls={`${uid}-toolbar-menu`}
-					class="cw-data-table__toolbar-menu-button"
-					onclick={toggleToolbarMenu}
-				>
-					<span
-						class="cw-data-table__toolbar-menu-icon"
-						aria-hidden="true"
-					>
-						{@html moreVertIcon}
-					</span>
-				</CwButton>
-
-				{#if toolbarMenuOpen}
-					<div
-						bind:this={toolbarMenuListRef}
-						class="cw-data-table__toolbar-menu-dropdown"
-						id={`${uid}-toolbar-menu`}
-						role="menu"
-						tabindex="-1"
-						aria-label={l.toolbarMenu}
-						onkeydown={handleToolbarMenuKeydown}
-					>
-						<button
-							type="button"
-							class="cw-data-table__toolbar-menu-item"
-							role="menuitem"
-							tabindex="-1"
-							onclick={openColumnSettings}
-						>
-							{l.columnsSettings}
-						</button>
-						<button
-							type="button"
-							class="cw-data-table__toolbar-menu-item"
-							role="menuitem"
-							tabindex="-1"
-							onclick={refreshTable}
-						>
-							{l.refresh}
-						</button>
+			<div class="cw-data-table__toolbar-end">
+				{#if sortableColumns.length > 0}
+					<div class="cw-data-table__mobile-sort">
+						<CwDropdown
+							options={mobileSortOptions}
+							value={mobileSortValue}
+							onchange={handleMobileSortChange}
+						/>
 					</div>
 				{/if}
+
+				<div class="cw-data-table__page-size">
+					<CwDropdown
+						options={pageSizeOptions.map((n) => ({
+							label: virtualScroll
+								? l.pageSizeBatchOption(n)
+								: l.pageSizeOption(n),
+							value: String(n),
+						}))}
+						value={pageSizeStr}
+						onchange={handlePageSizeChange}
+					/>
+				</div>
+
+				<div class="cw-data-table__toolbar-actions">
+					{#if toolbarActionsSnippet}
+						{@render toolbarActionsSnippet()}
+					{/if}
+				</div>
+				<div class="cw-data-table__toolbar-menu" bind:this={toolbarMenuRef}>
+					<CwButton
+						variant="ghost"
+						size="sm"
+						type="button"
+						aria-label={l.toolbarMenu}
+						aria-expanded={toolbarMenuOpen}
+						aria-haspopup="menu"
+						aria-controls={`${uid}-toolbar-menu`}
+						class="cw-data-table__toolbar-menu-button"
+						onclick={toggleToolbarMenu}
+					>
+						<span
+							class="cw-data-table__toolbar-menu-icon"
+							aria-hidden="true"
+						>
+							{@html moreVertIcon}
+						</span>
+					</CwButton>
+
+					{#if toolbarMenuOpen}
+						<div
+							bind:this={toolbarMenuListRef}
+							class="cw-data-table__toolbar-menu-dropdown"
+							id={`${uid}-toolbar-menu`}
+							role="menu"
+							tabindex="-1"
+							aria-label={l.toolbarMenu}
+							onkeydown={handleToolbarMenuKeydown}
+						>
+							<button
+								type="button"
+								class="cw-data-table__toolbar-menu-item"
+								role="menuitem"
+								tabindex="-1"
+								onclick={openColumnSettings}
+							>
+								{l.columnsSettings}
+							</button>
+							<button
+								type="button"
+								class="cw-data-table__toolbar-menu-item"
+								role="menuitem"
+								tabindex="-1"
+								onclick={refreshTable}
+							>
+								{l.refresh}
+							</button>
+						</div>
+					{/if}
+				</div>
 			</div>
 		</div>
-	</div>
+	{/if}
 
 	<div
 		bind:this={scrollRef}
@@ -1756,6 +1771,14 @@
 	.cw-data-table--compact {
 		--cw-datatable-cell-py: var(--cw-space-2);
 		--cw-datatable-cell-px: var(--cw-space-3);
+	}
+
+	/* Fills a card: the card is the frame. */
+	.cw-data-table--bare {
+		background: transparent;
+		border: none;
+		border-radius: 0;
+		box-shadow: none;
 	}
 
 	.cw-data-table--fill-parent {
@@ -2350,6 +2373,30 @@
 		z-index: 1;
 		border-radius: inherit;
 		background-color: color-mix(in srgb, var(--cw-bg-surface) 60%, transparent);
+	}
+
+	/* ── Bare ────────────────────────────────────────────── */
+	.cw-data-table--bare .cw-data-table__toolbar,
+	.cw-data-table--bare .cw-data-table__pagination {
+		background-color: transparent;
+		border-radius: 0;
+	}
+
+	.cw-data-table--bare .cw-data-table__scroll {
+		border-radius: 0;
+	}
+
+	.cw-data-table--bare .cw-data-table__th {
+		font-size: 0.8125rem;
+		font-weight: var(--cw-font-medium);
+		letter-spacing: 0;
+		text-transform: none;
+		background-color: var(--cw-datatable-head-bg, var(--cw-bg-surface));
+		border-bottom-color: var(--cw-border-muted);
+	}
+
+	.cw-data-table--bare .cw-data-table__row--even {
+		background-color: transparent;
 	}
 
 	/* ── Responsive ─────────────────────────────────────── */

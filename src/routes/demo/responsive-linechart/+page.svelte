@@ -309,6 +309,11 @@
 		showThemeToggle={false}
 		ranges={[]}
 	/>
+	<p class="demo-note">
+		With <code>legendStyle="plain"</code> the legend is a centred key instead of chips. Set
+		<code>--cw-chart-min-height</code> for a chart lower than 280px.
+	</p>
+	<CwResponsiveLineChart series={MINI} bare height={280} legendStyle="plain" ranges={[]} />
 	<DemoCodeExample code={compactExample} title="Compact tile" />
 </section>
 

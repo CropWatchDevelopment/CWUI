@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CwWindCompass } from "$lib/index.js";
+	import { CwCard, CwWindCompass } from "$lib/index.js";
 	import type { CwWindSpeedUnit } from "$lib/index.js";
 	import DemoCodeExample from "../_components/DemoCodeExample.svelte";
 
@@ -78,6 +78,10 @@
 \tsize={220}
 \tshowSummary={false}
 />`;
+
+	const plainExample = `<CwCard>
+\t<CwWindCompass variant="plain" direction={225} speed={3.8} size={220} showSummary={false} />
+</CwCard>`;
 
 	const oceanographicExample = `<CwWindCompass
 \tlocation="Buoy 4-A"
@@ -281,6 +285,31 @@
 	</div>
 
 	<DemoCodeExample code={compactExample} title="Compact dial" />
+</section>
+
+<section class="demo-section demo-section--stack">
+	<div class="demo-section__copy">
+		<h3>Inside a card</h3>
+		<p class="demo-copy">
+			<code>variant="plain"</code> drops the frame, the reading and the digital
+			readout: a title row with the Beaufort pill above a flat dial in the
+			theme's accent colour. The card around it is yours.
+		</p>
+	</div>
+
+	<div class="demo-compact-row">
+		<CwCard>
+			<CwWindCompass
+				variant="plain"
+				direction={225}
+				speed={3.8}
+				size={220}
+				showSummary={false}
+			/>
+		</CwCard>
+	</div>
+
+	<DemoCodeExample code={plainExample} title="Plain dial" />
 </section>
 
 <section class="demo-section demo-section--stack">

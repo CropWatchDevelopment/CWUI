@@ -959,6 +959,13 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				defaultValue: 'true'
 			},
 			{
+				name: 'legendStyle',
+				type: "'chips' | 'plain'",
+				description:
+					'`plain` replaces the bordered chips with a centred key (line swatch and label) for charts inside a card. Pressing an entry still shows or hides its series.',
+				defaultValue: "'chips'"
+			},
+			{
 				name: 'showLegendStats',
 				type: 'boolean',
 				description: 'Show min / avg / max under each legend chip.',
@@ -4667,6 +4674,20 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				defaultValue: 'derived from route'
 			},
 			{
+				name: 'bare',
+				type: 'boolean',
+				description:
+					'No frame, shadow or background of its own, for a table that fills a card. Tint its header row with `--cw-datatable-head-bg`.',
+				defaultValue: 'false'
+			},
+			{
+				name: 'showToolbar',
+				type: 'boolean',
+				description:
+					'Shows the toolbar (search, page size, options menu). Turn it off for a short excerpt of a longer table.',
+				defaultValue: 'true'
+			},
+			{
 				name: 'virtualScroll',
 				type: 'boolean',
 				description:
@@ -5191,6 +5212,18 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 					type: 'number',
 					description: 'Pixel size of the dial.',
 					defaultValue: '320'
+				},
+				{
+					name: 'variant',
+					type: "'card' | 'plain'",
+					description:
+						'`plain` has no frame of its own: a title row with the Beaufort pill above a flat dial in the accent colour, for use inside a card.',
+					defaultValue: "'card'"
+				},
+				{
+					name: 'icon',
+					type: 'Snippet',
+					description: 'Icon before the title of the `plain` variant.'
 				},
 				{
 					name: 'showSummary',

@@ -796,6 +796,8 @@ export interface CwResponsiveLineSeries {
 	 * inferred from a `unit` containing a "%" sign. Set to `false` to opt out.
 	 */
 	percentage?: boolean;
+	/** The value can't be below 0 (speed, rain, light, …), so neither goes its Y axis. */
+	nonNegative?: boolean;
 	/** Solid-line color (ignored when `gradient` is true). */
 	color: string;
 	/** When true, the line is colored per-segment by a value-mapped temperature gradient. */
