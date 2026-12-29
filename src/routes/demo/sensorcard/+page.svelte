@@ -238,6 +238,44 @@
 	</div>
 </section>
 
+<section class="demo-section">
+	<div class="demo-section__copy">
+		<span class="demo-label">Notice</span>
+		<h3>Say something that is not a fault with <code>notice</code></h3>
+		<p class="demo-hint">
+			<code>notice</code> adds a calm warning-toned line under the readings, which stay
+			visible: a device that restarted, or a reading out of range. Keep the text short.
+			<code>hasError</code> wins when both are set.
+		</p>
+	</div>
+
+	<div class="demo-center">
+		<CwLocationCard title="Greenhouse D">
+			<CwSensorCard
+				label="CW-Sensor-043"
+				status="online"
+				notice="Device restarted"
+				primaryValue={21.4}
+				primaryUnit="°C"
+				primary_icon="thermo"
+				secondaryValue={64.2}
+				secondaryUnit="%"
+				secondary_icon="drop"
+			/>
+			<CwSensorCard
+				label="CW-Sensor-044"
+				status="online"
+				notice="Unknown status: a longer text wraps onto a second line instead of being cut off"
+				primaryValue={19.8}
+				primaryUnit="°C"
+				primary_icon="thermo"
+				lastSeenAt={staleLastSeen}
+				expireAfterMinutes={30}
+			/>
+		</CwLocationCard>
+	</div>
+</section>
+
 <section class="demo-section" id="data-list">
 	<div class="demo-section__copy">
 		<span class="demo-label">CwDataList</span>

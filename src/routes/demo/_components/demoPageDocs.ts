@@ -5670,6 +5670,20 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				defaultValue: 'loading'
 			},
 			{
+				name: 'CwSensorCard.hasError',
+				type: 'string | boolean | null',
+				description:
+					'A fault: hides the readings and shows a pulsing red badge with this text in their place.',
+				defaultValue: 'null'
+			},
+			{
+				name: 'CwSensorCard.notice',
+				type: 'string | null',
+				description:
+					'A message that is not a fault: a warning-toned line under the readings, which stay visible. Not shown while `hasError` is set.',
+				defaultValue: 'null'
+			},
+			{
 				name: 'CwSensorCard.primaryValue / primaryUnit / primary_icon',
 				type: 'number / string / string | Snippet',
 				description: 'Main reading shown in the sensor panel header. If the icon is omitted, the card infers a sensible built-in icon from the unit.'

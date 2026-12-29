@@ -45,6 +45,12 @@
 		 * message) to use as the badge text; `true` falls back to a generic "SENSOR ERROR".
 		 */
 		hasError?: string | boolean | null;
+		/**
+		 * A short message that is not a sensor fault (e.g. "Device restarted"): a calm
+		 * warning-toned line under the readings, which stay visible. Not shown while
+		 * `hasError` is set.
+		 */
+		notice?: string | null;
 		/** Bindable expanded state. */
 		open?: boolean;
 		/** Initial expanded state when no `open` prop has been set yet. */
@@ -122,6 +128,7 @@
 		label = 'Sensor',
 		status = 'loading' as CwStatusDotStatus,
 		hasError = null,
+		notice = null,
 		open = $bindable<boolean | undefined>(undefined),
 		defaultExpanded = false,
 		storageKey,
@@ -220,6 +227,7 @@
 	const errorText = $derived(
 		typeof hasError === 'string' && hasError.trim() ? hasError : l.error
 	);
+	const noticeText = $derived(hasErrorState ? '' : (notice?.trim() ?? ''));
 	/** Data has gone past its freshness timeout: dim readings and show when it was last seen. */
 	const isStale = $derived(freshnessState === false && resolvedLastSeenAt != null);
 	const expandClassName = $derived(
@@ -228,6 +236,7 @@
 			className,
 			slotStatusClass(effectiveStatus),
 			hasErrorState ? 'cw-sensor-card--error' : '',
+			noticeText ? 'cw-sensor-card--notice' : '',
 			isStale ? 'cw-sensor-card--stale' : ''
 		]
 			.filter(Boolean)
@@ -437,6 +446,13 @@
 					</div>
 				{/if}
 
+				{#if noticeText}
+					<span class="cw-sensor-card__notice">
+						<span class="cw-sensor-card__notice-icon" aria-hidden="true">!</span>
+						<span class="cw-sensor-card__notice-text">{noticeText}</span>
+					</span>
+				{/if}
+
 				{#if isStale && !hasErrorState && resolvedLastSeenAt != null}
 					<span class="cw-sensor-card__stale">
 						{l.lastSeen}
@@ -490,6 +506,11 @@
 		--_sensor-color: var(--cw-status-error);
 		background: color-mix(in srgb, var(--cw-status-warning) 16%, var(--cw-bg-elevated));
 		border-color: color-mix(in srgb, var(--cw-status-warning) 45%, var(--cw-border-default));
+	}
+
+	/* Notice: only the side bar changes colour, the card stays calm. */
+	:global(.cw-sensor-card.cw-expand.cw-sensor-card--notice) {
+		--_sensor-color: var(--cw-status-warning);
 	}
 
 	:global(.cw-sensor-card .cw-expand__header) {
@@ -578,6 +599,35 @@
 		font-weight: var(--cw-font-bold);
 		line-height: 1.25;
 		color: var(--cw-tone-danger-text);
+	}
+
+	.cw-sensor-card__notice {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--cw-space-1);
+		min-width: 0;
+		font-size: var(--cw-text-xs);
+		font-weight: var(--cw-font-semibold);
+		line-height: 1.25;
+		color: var(--cw-tone-warning-text);
+	}
+
+	.cw-sensor-card__notice-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.25em;
+		height: 1.25em;
+		border: 1px solid currentColor;
+		border-radius: var(--cw-radius-full);
+		font-weight: var(--cw-font-bold);
+		line-height: 1;
+		flex-shrink: 0;
+	}
+
+	.cw-sensor-card__notice-text {
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 
 	@keyframes cw-sensor-card-error-pulse {
