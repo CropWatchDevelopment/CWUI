@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { cwCommonText } from './cwCommonText.js';
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import { tick } from 'svelte';
 	import { isCwToastUrgent, useCwToast } from './cwToastContext.svelte.js';
 	import CwToastItem from './CwToastItem.svelte';
@@ -12,7 +14,9 @@
 	}
 
 	const toast = useCwToast();
-	let { label = 'Notifications', dismissLabel, class: className = '' }: Props = $props();
+	let { label, dismissLabel, class: className = '' }: Props = $props();
+
+	const cwLocale = useCwLocale();
 
 	let containerEl = $state<HTMLElement | null>(null);
 
@@ -70,7 +74,7 @@
 <section
 	bind:this={containerEl}
 	class={['cw-toast-container', className]}
-	aria-label={label}
+	aria-label={label ?? cwCommonText(cwLocale()).toasts}
 	popover={supportsPopover ? 'manual' : undefined}
 	hidden={toast.items.length === 0 && !supportsPopover}
 >

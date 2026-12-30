@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { cwCommonText } from './cwCommonText.js';
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -22,7 +24,7 @@
 		open = $bindable(false),
 		title,
 		ariaLabel,
-		closeLabel = 'Close dialog',
+		closeLabel,
 		hideClose = false,
 		closeOnBackdrop = true,
 		closeOnEscape = true,
@@ -31,6 +33,8 @@
 		onclose,
 		class: className = ''
 	}: Props = $props();
+
+	const cwLocale = useCwLocale();
 
 	const uid = $props.id();
 	let dialogRef = $state<HTMLDialogElement | null>(null);
@@ -138,7 +142,7 @@
 					<h2 class="cw-dialog__title" id="{uid}-title">{title}</h2>
 				{/if}
 				{#if !hideClose}
-					<button type="button" class="cw-dialog__close" onclick={close} aria-label={closeLabel}>
+					<button type="button" class="cw-dialog__close" onclick={close} aria-label={closeLabel ?? cwCommonText(cwLocale()).closeDialog}>
 						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
 							<path
 								d="M4 4l8 8M12 4l-8 8"

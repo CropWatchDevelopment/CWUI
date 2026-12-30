@@ -131,6 +131,7 @@
 </script>
 
 <script lang="ts" generics="T">
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import { onDestroy, tick } from "svelte";
 	import type { Snippet } from "svelte";
 	import type {
@@ -292,6 +293,8 @@
 		labels = {},
 		class: className = "",
 	}: Props = $props();
+
+	const cwLocale = useCwLocale();
 
 	const l = $derived({ ...DEFAULT_LABELS, ...labels });
 
@@ -916,7 +919,7 @@
 		if (col.cell) return col.cell(row);
 		const val = (row as Record<string, unknown>)[col.key];
 		if (col.numeric && isCwFiniteNumber(val)) {
-			return formatCwNumber(val, { decimals: col.decimals });
+			return formatCwNumber(val, { decimals: col.decimals, locale: cwLocale() });
 		}
 		return val != null ? String(val) : "";
 	}

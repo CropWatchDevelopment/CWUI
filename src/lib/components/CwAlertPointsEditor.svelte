@@ -5,6 +5,7 @@
 	Kept so older code keeps working.
 -->
 <script lang="ts">
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import type {
 		CwAlertPointCondition,
 		CwAlertPointRule,
@@ -87,9 +88,6 @@
 		"#d75987",
 		"#9085e9",
 	];
-	const numberFormatter = new Intl.NumberFormat(undefined, {
-		maximumFractionDigits: 2,
-	});
 	const defaultText: Required<CwAlertPointsEditorText> = {
 		unitFieldLabel: "Unit",
 		centerFieldLabel: "Center",
@@ -176,6 +174,11 @@
 		text: rawText = {},
 		class: className = "",
 	}: Props = $props();
+
+	const cwLocale = useCwLocale();
+	const numberFormatter = $derived(
+		new Intl.NumberFormat(cwLocale(), { maximumFractionDigits: 2 }),
+	);
 
 	const text = $derived({ ...defaultText, ...rawText });
 	let displayUnit = $state<CwAlertPointUnit>(value.unit ?? STORAGE_UNIT);

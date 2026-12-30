@@ -69,13 +69,14 @@ function inferReadingLabel(
 }
 
 /** Sensor readings use a fixed two decimals so values don't jitter as they update. */
-export function formatCwSensorValue(value: number | null | undefined): string {
-	return formatCwNumber(value, { decimals: 2, locale: 'en-US' });
+export function formatCwSensorValue(value: number | null | undefined, locale = 'en-US'): string {
+	return formatCwNumber(value, { decimals: 2, locale });
 }
 
 export function buildCwSensorCardDetailRows(
 	device: CwSensorCardDevice,
-	labels: CwSensorCardRowLabels = {}
+	labels: CwSensorCardRowLabels = {},
+	locale?: string
 ): CwCardDataRowItemData[] {
 	const l = { ...DEFAULT_ROW_LABELS, ...labels };
 	const rows: CwCardDataRowItemData[] = [];
@@ -95,7 +96,7 @@ export function buildCwSensorCardDetailRows(
 	rows.push({
 		id: `${device.label}-primary`,
 		label: inferReadingLabel('primary', device, l),
-		value: device.primaryLabel ?? formatCwSensorValue(device.primaryValue),
+		value: device.primaryLabel ?? formatCwSensorValue(device.primaryValue, locale),
 		unit: device.primaryUnit ?? '°C',
 		icon: getCwSensorReadingIcon('primary', device)
 	});
@@ -104,7 +105,7 @@ export function buildCwSensorCardDetailRows(
 		rows.push({
 			id: `${device.label}-secondary`,
 			label: inferReadingLabel('secondary', device, l),
-			value: device.secondaryLabel ?? formatCwSensorValue(device.secondaryValue),
+			value: device.secondaryLabel ?? formatCwSensorValue(device.secondaryValue, locale),
 			unit: device.secondaryUnit ?? '%',
 			icon: getCwSensorReadingIcon('secondary', device)
 		});

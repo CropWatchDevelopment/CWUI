@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { Snippet } from 'svelte';
-	import type { CwProfileMenuItem } from '../types/index.js';
+	import type { CwLanguageOption, CwProfileMenuItem } from '../types/index.js';
+	import CwLanguageIcon from './CwLanguageIcon.svelte';
+	import { cwLanguageText } from './cwLanguageText.js';
 	import CwSeparator from './CwSeparator.svelte';
 
 	interface Props {
@@ -19,6 +21,15 @@
 		icon?: Snippet;
 		/** Custom avatar snippet */
 		avatar?: Snippet;
+		/**
+		 * Languages to offer in the menu's first row, marked with the language
+		 * sign (文A) so it is found in any language. Give `locale` and `onlanguage` too.
+		 */
+		languages?: CwLanguageOption[];
+		/** The language in use. */
+		locale?: string;
+		/** Called with the locale picked in the language row. */
+		onlanguage?: (locale: string) => void | Promise<void>;
 		/** Accessible name for the menu (defaults to the user's name) */
 		menuLabel?: string;
 		class?: string;
@@ -32,17 +43,22 @@
 		onselect,
 		icon,
 		avatar,
+		languages = [],
+		locale,
+		onlanguage,
 		menuLabel,
 		class: className = ''
 	}: Props = $props();
 
 	const uid = $props.id();
 	let open = $state(false);
+	let languagesOpen = $state(false);
 	let rootEl = $state<HTMLElement | null>(null);
 	let triggerEl = $state<HTMLButtonElement | null>(null);
 	let menuEl = $state<HTMLElement | null>(null);
 
-	const hasMenu = $derived(menuItems.length > 0);
+	const hasMenu = $derived(menuItems.length > 0 || languages.length > 0);
+	const language = $derived(languages.find((option) => option.locale === locale));
 
 	const initials = $derived(
 		name
@@ -53,7 +69,7 @@
 	);
 
 	function getItems(): HTMLElement[] {
-		return menuEl ? Array.from(menuEl.querySelectorAll<HTMLElement>('[role="menuitem"]')) : [];
+		return menuEl ? Array.from(menuEl.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')) : [];
 	}
 
 	function focusItem(index: number) {
@@ -74,6 +90,7 @@
 	function closeMenu(returnFocus = true) {
 		if (!open) return;
 		open = false;
+		languagesOpen = false;
 		if (returnFocus) triggerEl?.focus();
 	}
 
@@ -84,6 +101,11 @@
 
 	function selectItem(item: CwProfileMenuItem) {
 		onselect?.(item);
+		closeMenu();
+	}
+
+	function selectLanguage(option: CwLanguageOption) {
+		if (option.locale !== locale) void onlanguage?.(option.locale);
 		closeMenu();
 	}
 
@@ -210,6 +232,44 @@
 				aria-label={menuLabel ?? name}
 				onkeydown={handleMenuKeydown}
 			>
+				{#if languages.length > 0}
+					<button
+						type="button"
+						class="cw-profile-menu__menu-item cw-profile-menu__language"
+						role="menuitem"
+						tabindex="-1"
+						aria-expanded={languagesOpen}
+						aria-controls={languagesOpen ? `${uid}-languages` : undefined}
+						onclick={() => (languagesOpen = !languagesOpen)}
+					>
+						<CwLanguageIcon />
+						<span class="cw-profile-menu__language-name">{cwLanguageText(locale).language}</span>
+						{#if language}
+							<span class="cw-profile-menu__language-current">{language.label}</span>
+						{/if}
+					</button>
+					{#if languagesOpen}
+						<div id="{uid}-languages" role="group" aria-label={cwLanguageText(locale).options}>
+							{#each languages as option (option.locale)}
+								<button
+									type="button"
+									class="cw-profile-menu__menu-item cw-profile-menu__language-option"
+									role="menuitemradio"
+									tabindex="-1"
+									lang={option.locale}
+									aria-checked={option.locale === locale}
+									disabled={option.disabled}
+									onclick={() => selectLanguage(option)}
+								>
+									{option.label}
+								</button>
+							{/each}
+						</div>
+					{/if}
+					{#if menuItems.length > 0}
+						<div role="separator" class="cw-profile-menu__separator"></div>
+					{/if}
+				{/if}
 				{#each menuItems as item (item.id)}
 					{#if item.separator}
 						<div role="separator" class="cw-profile-menu__separator"></div>
@@ -409,6 +469,30 @@
 
 	.cw-profile-menu__menu:focus {
 		outline: none;
+	}
+
+	.cw-profile-menu__menu .cw-profile-menu__language {
+		display: flex;
+		align-items: center;
+		gap: var(--cw-space-2);
+	}
+
+	.cw-profile-menu__language-name {
+		flex: 1;
+	}
+
+	.cw-profile-menu__language-current {
+		color: var(--cw-text-muted);
+	}
+
+	.cw-profile-menu__menu .cw-profile-menu__language-option {
+		width: 100%;
+		padding-inline-start: 2.5rem;
+	}
+
+	.cw-profile-menu__language-option[aria-checked='true'] {
+		color: var(--cw-option-selected-text);
+		font-weight: var(--cw-font-bold);
 	}
 
 	.cw-profile-menu__separator {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { CwProfileMenu } from '$lib/index.js';
-	import type { CwProfileMenuItem } from '$lib/index.js';
+	import type { CwLanguageOption, CwProfileMenuItem } from '$lib/index.js';
 	import DemoCodeExample from '../_components/DemoCodeExample.svelte';
 
 	const menuItems: CwProfileMenuItem[] = [
@@ -9,6 +9,13 @@
 		{ id: 'api-keys', label: 'API Keys' },
 		{ id: 'signout', label: 'Sign Out', separator: true, danger: true }
 	];
+	const languages: CwLanguageOption[] = [
+		{ locale: 'ja', label: '日本語' },
+		{ locale: 'en', label: 'English' },
+		{ locale: 'es', label: 'Español' },
+		{ locale: 'vi', label: 'Tiếng Việt' }
+	];
+	let locale = $state('en');
 	let lastEvent = $state('none yet');
 
 	// A local, generated avatar so the demo never loads third-party images.
@@ -57,6 +64,20 @@
 	</div>
 	<p class="demo-event" aria-live="polite">Last event: {lastEvent}</p>
 	<DemoCodeExample code={profileMenuExample} title="CwProfileMenu example" />
+</section>
+
+<section class="demo-section">
+	<h3>With a language row</h3>
+	<div class="demo-row">
+		<CwProfileMenu
+			name="Jane Doe"
+			subtitle="Operator"
+			{menuItems}
+			{languages}
+			{locale}
+			onlanguage={(next) => void (locale = next)}
+		/>
+	</div>
 </section>
 
 <section class="demo-section">

@@ -58,7 +58,41 @@ const ja: CwCompareLabels = {
 	warmer: (side) => `${side} の方が高温`
 };
 
-export const COMPARE_TEXT: CwText<CwCompareLabels> = { en, ja };
+const es: CwCompareLabels = {
+	measurement: 'Medición',
+	difference: 'Diferencia',
+	differenceShort: 'Dif.',
+	higher: 'más alto',
+	lower: 'más bajo',
+	same: 'casi igual',
+	average: 'promedio',
+	chart: 'Día por día',
+	legend: 'Leyenda',
+	noData: 'Sin datos',
+	target: 'Objetivo',
+	targetRange: (range) => `objetivo ${range}`,
+	day: (day) => `Día ${day}`,
+	warmer: (side) => `${side} más cálido`
+};
+
+const vi: CwCompareLabels = {
+	measurement: 'Phép đo',
+	difference: 'Chênh lệch',
+	differenceShort: 'Lệch',
+	higher: 'cao hơn',
+	lower: 'thấp hơn',
+	same: 'gần như nhau',
+	average: 'trung bình',
+	chart: 'Theo từng ngày',
+	legend: 'Chú giải',
+	noData: 'Không có dữ liệu',
+	target: 'Mục tiêu',
+	targetRange: (range) => `mục tiêu ${range}`,
+	day: (day) => `Ngày ${day}`,
+	warmer: (side) => `${side} ấm hơn`
+};
+
+export const COMPARE_TEXT: CwText<CwCompareLabels> = { en, ja, es, vi };
 
 /** The text for a locale with your own strings on top. */
 export function cwCompareText(

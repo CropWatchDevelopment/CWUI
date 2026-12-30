@@ -2248,6 +2248,9 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{ name: 'avatarUrl', type: 'string', description: 'Image URL for the avatar. Falls back to initials when omitted.' },
 			{ name: 'menuItems', type: 'CwProfileMenuItem[]', description: 'Menu actions shown when the trigger opens.', defaultValue: '[]' },
 			{ name: 'onselect', type: '(item: CwProfileMenuItem) => void', description: 'Called when a menu item is chosen.' },
+			{ name: 'languages', type: 'CwLanguageOption[]', description: 'Languages offered in the first row of the menu, marked with the language sign (文A). Leave it out for no language row.', defaultValue: '[]' },
+			{ name: 'locale', type: 'string', description: 'The language in use. The words of the language row follow it.' },
+			{ name: 'onlanguage', type: '(locale: string) => void | Promise<void>', description: 'Called with the locale picked in the language row.' },
 			{ name: 'icon', type: 'Snippet', description: 'Optional custom icon rendered in the trigger.' },
 			{ name: 'avatar', type: 'Snippet', description: 'Custom avatar markup. Overrides initials and `avatarUrl`.' },
 			{
@@ -2910,6 +2913,12 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 				defaultValue: 'false'
 			},
 			{
+				name: 'variant',
+				type: "'full' | 'icon'",
+				description: '`icon` shows only the language sign (文A), for a header or a corner.',
+				defaultValue: "'full'"
+			},
+			{
 				name: "size",
 				type: "'sm' | 'md' | 'lg'",
 				description: "Control height and font scale, shared with CwButton and every other form control.",
@@ -2918,11 +2927,11 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 			{
 				name: "labels",
 				type: "CwLanguageSwitcher labels",
-				description: "Strings for the trigger and menu."
+				description: "Override the built-in text, which follows `locale` (English, Japanese, Spanish and Vietnamese)."
 			}
 		],
 		apiNote:
-			'Each `CwLanguageOption` accepts `locale`, `label`, and optional `flag`, `flagType`, `shortLabel`, `description`, and `disabled`.',
+			'Each `CwLanguageOption` accepts `locale`, `label`, and optional `flag`, `flagType`, `shortLabel`, `description`, and `disabled`. On a first visit, `CwLanguageChoice` asks with one large button per language. Call `setCwLocale(() => locale)` in the root layout so small built-in words, such as “Close dialog”, follow the language of the app.',
 		examples: [
 			{
 				title: 'Paraglide runtime wiring',

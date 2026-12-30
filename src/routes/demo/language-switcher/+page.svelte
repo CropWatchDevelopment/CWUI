@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		CwButton,
+		CwLanguageChoice,
 		CwLanguageSwitcher,
 		type CwLanguageOption
 	} from '$lib/index.js';
@@ -43,6 +44,14 @@
 			description: 'Japanese content pack'
 		}
 	];
+
+	const plainOptions: CwLanguageOption[] = [
+		{ locale: 'ja', label: '日本語' },
+		{ locale: 'en', label: 'English' },
+		{ locale: 'es', label: 'Español' },
+		{ locale: 'vi', label: 'Tiếng Việt' }
+	];
+	let plainLocale = $state('en');
 
 	const releaseOptions: CwLanguageOption[] = [
 		{
@@ -221,6 +230,21 @@
 </section>
 
 <DemoCodeExample code={paraglideExample} title="Paraglide runtime wiring" />
+
+<section class="demo-section">
+	<h3>Without flags, and as an icon</h3>
+	<div class="demo-row">
+		<CwLanguageSwitcher options={plainOptions} bind:locale={plainLocale} />
+		<CwLanguageSwitcher variant="icon" options={plainOptions} bind:locale={plainLocale} />
+	</div>
+</section>
+
+<section class="demo-section">
+	<h3>CwLanguageChoice: asking a new visitor</h3>
+	<div style="max-width: 24rem">
+		<CwLanguageChoice options={plainOptions} onchoose={(next) => void (plainLocale = next)} />
+	</div>
+</section>
 
 <section class="demo-section">
 	<div class="demo-toolbar">

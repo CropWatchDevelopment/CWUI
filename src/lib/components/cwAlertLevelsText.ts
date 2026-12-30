@@ -146,8 +146,94 @@ const ja: CwAlertLevelsLabels = {
 	overlapNote: '{first}と{second}の範囲が重なっています。両方に当てはまる測定値があります。'
 };
 
+const es: CwAlertLevelsLabels = {
+	previewTitle: 'Cómo se marcarán las lecturas',
+	previewEmpty: 'Complete un nivel para ver cómo se marcarán las lecturas.',
+	previewAria: 'Una escala de {min} a {max}. {bands}',
+	unitLabel: 'Unidad',
+
+	colorHeader: 'Color',
+	nameHeader: 'Nombre',
+	conditionHeader: 'Cuando la lectura es',
+	valueHeader: 'Valor',
+	colorLabel: 'Color de {name}',
+	namePlaceholder: 'p. ej., Muy caliente',
+	fromLabel: 'Desde',
+	toLabel: 'Hasta',
+	rangeAnd: 'y',
+
+	opBelow: 'menor que',
+	opBelowOrEqual: 'menor o igual que',
+	opAbove: 'mayor que',
+	opAboveOrEqual: 'mayor o igual que',
+	opBetween: 'entre',
+	opEquals: 'exactamente',
+
+	bandBelow: '{name}: por debajo de {value}.',
+	bandBelowOrEqual: '{name}: {value} o menos.',
+	bandAbove: '{name}: por encima de {value}.',
+	bandAboveOrEqual: '{name}: {value} o más.',
+	bandBetween: '{name}: de {min} a {max}.',
+	bandEquals: '{name}: exactamente {value}.',
+
+	addLevel: 'Agregar un nivel de alerta',
+	removeLevel: 'Quitar {name}',
+	defaultName: 'Nivel {number}',
+	emptyTitle: 'Aún no hay niveles de alerta.',
+	emptyText: 'Agregue uno para marcar las lecturas en el reporte.',
+
+	errorName: 'Ingrese un nombre.',
+	errorValue: 'Ingrese un valor.',
+	errorNumber: 'Ingrese un número.',
+	errorRangeOrder: 'Debe ser mayor que el primer valor.',
+	overlapNote: '{first} y {second} se superponen: algunas lecturas cumplen ambos.'
+};
+
+const vi: CwAlertLevelsLabels = {
+	previewTitle: 'Cách đánh dấu số đo',
+	previewEmpty: 'Điền một mức để xem số đo sẽ được đánh dấu như thế nào.',
+	previewAria: 'Thang đo từ {min} đến {max}. {bands}',
+	unitLabel: 'Đơn vị',
+
+	colorHeader: 'Màu',
+	nameHeader: 'Tên',
+	conditionHeader: 'Khi số đo',
+	valueHeader: 'Giá trị',
+	colorLabel: 'Màu của {name}',
+	namePlaceholder: 'ví dụ: Quá nóng',
+	fromLabel: 'Từ',
+	toLabel: 'Đến',
+	rangeAnd: 'và',
+
+	opBelow: 'thấp hơn',
+	opBelowOrEqual: 'thấp hơn hoặc bằng',
+	opAbove: 'cao hơn',
+	opAboveOrEqual: 'cao hơn hoặc bằng',
+	opBetween: 'trong khoảng',
+	opEquals: 'đúng bằng',
+
+	bandBelow: '{name}: dưới {value}.',
+	bandBelowOrEqual: '{name}: {value} trở xuống.',
+	bandAbove: '{name}: trên {value}.',
+	bandAboveOrEqual: '{name}: {value} trở lên.',
+	bandBetween: '{name}: từ {min} đến {max}.',
+	bandEquals: '{name}: đúng {value}.',
+
+	addLevel: 'Thêm mức cảnh báo',
+	removeLevel: 'Gỡ {name}',
+	defaultName: 'Mức {number}',
+	emptyTitle: 'Chưa có mức cảnh báo nào.',
+	emptyText: 'Thêm một mức để đánh dấu số đo trong báo cáo.',
+
+	errorName: 'Nhập tên.',
+	errorValue: 'Nhập giá trị.',
+	errorNumber: 'Nhập một số.',
+	errorRangeOrder: 'Phải cao hơn giá trị đầu tiên.',
+	overlapNote: '{first} và {second} trùng nhau: một số số đo khớp với cả hai.'
+};
+
 /** Every language the alert levels control has text for. */
-export const ALERT_LEVELS_TEXT: CwText<CwAlertLevelsLabels> = { en, ja };
+export const ALERT_LEVELS_TEXT: CwText<CwAlertLevelsLabels> = { en, ja, es, vi };
 
 /** The control's text for a locale ("ja-JP" → Japanese), English when there is none. */
 export function cwAlertLevelsText(locale?: string | null): CwAlertLevelsLabels {

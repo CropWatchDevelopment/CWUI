@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { cwCommonText } from './cwCommonText.js';
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import { onDestroy } from 'svelte';
 	import CwCardDataRowItem from './CwCardDataRowItem.svelte';
 	import { createCwAlarmScheduler } from './cwAlarmContext.svelte.js';
@@ -36,9 +38,11 @@
 		onRowTimeoutReset,
 		onRowWithinTimeoutChange,
 		rowWithinTimeoutMap = $bindable<Record<string, boolean | null>>({}),
-		emptyLabel = 'No detailed readings available yet.',
+		emptyLabel,
 		class: className = ''
 	}: Props = $props();
+
+	const cwLocale = useCwLocale();
 
 	onDestroy(() => {
 		internalAlarmScheduler.clear();
@@ -107,7 +111,7 @@
 		{/each}
 	</ul>
 {:else}
-	<p class={['cw-data-list__empty', className]}>{emptyLabel}</p>
+	<p class={['cw-data-list__empty', className]}>{emptyLabel ?? cwCommonText(cwLocale()).noReadings}</p>
 {/if}
 
 <style>

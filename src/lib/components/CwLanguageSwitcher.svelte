@@ -1,18 +1,7 @@
 <script lang="ts">
 	import type { CwLanguageOption, CwSize } from '../types/index.js';
-
-	interface CwLanguageSwitcherLabels {
-		/** Trigger label when no visible `label`. `{language}` is replaced with the current language. */
-		change: string;
-		/** Accessible label for the options list when no visible `label`. */
-		options: string;
-		/** Shown when `options` is empty. */
-		empty: string;
-		/** Announced while `setLocale` is pending. */
-		applying: string;
-		/** Screen-reader hint on the trigger. */
-		open: string;
-	}
+	import CwLanguageIcon from './CwLanguageIcon.svelte';
+	import { cwLanguageText, type CwLanguageSwitcherLabels } from './cwLanguageText.js';
 
 	interface Props {
 		options: CwLanguageOption[];
@@ -22,9 +11,11 @@
 		onerror?: (error: unknown, locale: string, option: CwLanguageOption) => void;
 		label?: string;
 		disabled?: boolean;
+		/** `icon`: only the language sign (文A), for a header or a corner. */
+		variant?: 'full' | 'icon';
 		/** Control size. Matches CwDropdown heights. */
 		size?: CwSize;
-		/** Override built-in English strings. */
+		/** Override the built-in text, which follows `locale`. */
 		labels?: Partial<CwLanguageSwitcherLabels>;
 		class?: string;
 	}
@@ -37,20 +28,13 @@
 		onerror,
 		label,
 		disabled = false,
+		variant = 'full',
 		size = 'md',
 		labels,
 		class: className = ''
 	}: Props = $props();
 
 	const uid = $props.id();
-	const text = $derived({
-		change: 'Change language, current {language}',
-		options: 'Language options',
-		empty: 'No languages configured',
-		applying: 'Applying language…',
-		open: 'Open language menu',
-		...labels
-	});
 	const imageSourcePattern =
 		/^(https?:|data:|\/|\.{1,2}\/)|\.(avif|gif|jpe?g|png|svg|webp)(\?.*)?$/i;
 
@@ -70,6 +54,8 @@
 	const selectedOption = $derived.by(
 		() => options.find((option) => option.locale === activeLocale) ?? fallbackOption
 	);
+
+	const text = $derived({ ...cwLanguageText(activeLocale), ...labels });
 
 	function isFlagImage(option: CwLanguageOption) {
 		if (!option.flag) return false;
@@ -310,7 +296,7 @@
 
 <div
 	bind:this={rootRef}
-	class="cw-language-switcher cw-language-switcher--{size} {className}"
+	class="cw-language-switcher cw-language-switcher--{size} cw-language-switcher--{variant} {className}"
 	class:cw-language-switcher--open={open}
 	class:cw-language-switcher--busy={isApplying}
 	class:cw-language-switcher--disabled={disabled}
@@ -343,52 +329,58 @@
 		onclick={toggleMenu}
 		onkeydown={handleTriggerKeydown}
 	>
-		<span class="cw-language-switcher__selection">
-			{#if selectedOption}
-				<span class="cw-language-switcher__flag-shell" aria-hidden="true">
+		{#if variant === 'icon'}
+			<CwLanguageIcon />
+		{:else}
+			<span class="cw-language-switcher__selection">
+				{#if selectedOption}
 					{#if selectedOption.flag}
-						{#if isFlagImage(selectedOption)}
-							<img
-								class="cw-language-switcher__flag-image"
-								src={selectedOption.flag}
-								alt=""
-							/>
-						{:else}
-							<span class="cw-language-switcher__flag-text">{selectedOption.flag}</span>
-						{/if}
-					{:else}
-						<span class="cw-language-switcher__flag-fallback">
-							{getFlagFallback(selectedOption)}
+						<span class="cw-language-switcher__flag-shell" aria-hidden="true">
+							{#if isFlagImage(selectedOption)}
+								<img
+									class="cw-language-switcher__flag-image"
+									src={selectedOption.flag}
+									alt=""
+								/>
+							{:else}
+								<span class="cw-language-switcher__flag-text">{selectedOption.flag}</span>
+							{/if}
 						</span>
+					{:else}
+						<CwLanguageIcon />
 					{/if}
-				</span>
 
-				<span class="cw-language-switcher__copy">
-					<span id="{uid}-current-label" class="cw-language-switcher__name">
-						{selectedOption.label}
+					<span class="cw-language-switcher__copy">
+						<span id="{uid}-current-label" class="cw-language-switcher__name">
+							{selectedOption.label}
+						</span>
+						{#if selectedOption.flag}
+							<span class="cw-language-switcher__meta">{selectedOption.locale}</span>
+						{/if}
 					</span>
-					<span class="cw-language-switcher__meta">{selectedOption.locale}</span>
-				</span>
-			{:else}
-				<span id="{uid}-current-label" class="cw-language-switcher__empty">
-					{text.empty}
-				</span>
-			{/if}
-		</span>
+				{:else}
+					<span id="{uid}-current-label" class="cw-language-switcher__empty">
+						{text.empty}
+					</span>
+				{/if}
+			</span>
+		{/if}
 
 		<span class="cw-language-switcher__sr-only">
 			{isApplying ? text.applying : text.open}
 		</span>
 
-		<svg class="cw-language-switcher__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-			<path
-				d="M4 6l4 4 4-4"
-				stroke="currentColor"
-				stroke-width="1.5"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			/>
-		</svg>
+		{#if variant === 'full'}
+			<svg class="cw-language-switcher__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+				<path
+					d="M4 6l4 4 4-4"
+					stroke="currentColor"
+					stroke-width="1.5"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
+		{/if}
 	</button>
 
 	{#if open}
@@ -436,13 +428,14 @@
 					</span>
 
 					<span class="cw-language-switcher__option-copy">
-						<span class="cw-language-switcher__name">{option.label}</span>
+						<span class="cw-language-switcher__name" lang={option.locale}>{option.label}</span>
 						{#if option.description}
 							<span class="cw-language-switcher__description">{option.description}</span>
 						{/if}
 					</span>
 
-					<span class="cw-language-switcher__meta">{option.locale}</span>
+					<!-- Without a flag the badge already shows the code. -->
+					<span class="cw-language-switcher__meta">{option.flag ? option.locale : ''}</span>
 
 					{#if activeLocale === option.locale}
 						<svg class="cw-language-switcher__check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -469,7 +462,18 @@
 		position: relative;
 		display: inline-grid;
 		gap: var(--cw-space-1);
-		min-width: 14rem;
+		min-width: min(10rem, 100%);
+	}
+
+	.cw-language-switcher--icon {
+		min-width: 0;
+	}
+
+	.cw-language-switcher--icon .cw-language-switcher__trigger {
+		justify-content: center;
+		width: max(var(--_h), 2.75rem);
+		min-height: max(var(--_h), 2.75rem);
+		padding: 0;
 	}
 
 	.cw-language-switcher--sm {

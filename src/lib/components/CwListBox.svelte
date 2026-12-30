@@ -1,4 +1,6 @@
 <script lang="ts" generics="T">
+	import { cwCommonText } from './cwCommonText.js';
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import type { Snippet } from 'svelte';
 	import type { CwListBoxItem } from '../types/index.js';
 	import CwChip from './CwChip.svelte';
@@ -40,7 +42,7 @@
 		items,
 		value = $bindable<T | null>(null),
 		heading,
-		ariaLabel = 'Options',
+		ariaLabel,
 		emptyText = 'No items',
 		onselect,
 		itemIcon,
@@ -51,6 +53,8 @@
 		labels,
 		class: className = ''
 	}: Props = $props();
+
+	const cwLocale = useCwLocale();
 
 	const uid = $props.id();
 	const status = $derived(cwFieldStatus({ error, valid, info }, { ...CW_FIELD_STATUS_LABELS, ...labels }));
@@ -119,7 +123,7 @@
 		class="cw-listbox__list"
 		role="listbox"
 		aria-labelledby={heading ? `${uid}-heading` : undefined}
-		aria-label={heading ? undefined : ariaLabel}
+		aria-label={heading ? undefined : (ariaLabel ?? cwCommonText(cwLocale()).options)}
 		aria-invalid={error ? 'true' : undefined}
 		aria-describedby={status ? statusId : undefined}
 	>

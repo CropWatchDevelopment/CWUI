@@ -6,7 +6,7 @@
  */
 
 /** Languages CWUI components can ship text for. */
-export const CW_LANGUAGES = ['en', 'ja'] as const;
+export const CW_LANGUAGES = ['en', 'ja', 'es', 'vi'] as const;
 
 export type CwLanguage = (typeof CW_LANGUAGES)[number];
 

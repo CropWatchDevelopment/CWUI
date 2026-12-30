@@ -7,7 +7,9 @@ import type { CwActionMenuLabels } from './CwActionMenu.svelte';
 
 const TEXT: CwText<Required<CwActionMenuLabels>> = {
 	en: { trigger: 'More actions' },
-	ja: { trigger: 'その他の操作' }
+	ja: { trigger: 'その他の操作' },
+	es: { trigger: 'Más acciones' },
+	vi: { trigger: 'Thao tác khác' }
 };
 
 export function cwActionMenuText(locale?: string | null): Required<CwActionMenuLabels> {

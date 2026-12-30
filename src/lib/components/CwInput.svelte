@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { normalizeNumericText } from './cwNumericText.js';
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
@@ -121,6 +123,8 @@
 		class: className = '',
 	}: Props = $props();
 
+	const cwLocale = useCwLocale();
+
 	const uid = $props.id();
 	const inputId = $derived(id ?? `${uid}-input`);
 	const text = $derived({ ...DEFAULT_LABELS, ...labels });
@@ -198,7 +202,10 @@
 		let raw = target.value;
 
 		if (type === 'numeric') {
-			raw = normalizeNumericValue(raw);
+			// A phone keypad has only the decimal sign of its own language, so a
+			// typed comma always means "decimal", whatever the app is set to.
+			const typedComma = e instanceof InputEvent && e.data === ',';
+			raw = normalizeNumericText(raw, typedComma ? 'vi' : cwLocale());
 		} else if (type === 'devEui') {
 			raw = normalizeDevEui(raw);
 		} else if (type === 'creditCard') {
@@ -281,19 +288,6 @@
 	function normalizeDevEui(input: string): string {
 		const hex = input.replace(/[^0-9a-fA-F]/g, '').toUpperCase().slice(0, 16);
 		return hex.match(/.{1,2}/g)?.join(':') ?? hex;
-	}
-
-	function normalizeNumericValue(input: string): string {
-		const cleaned = input.replace(/[^0-9.\-]/g, '');
-		const hasNegative = cleaned.startsWith('-');
-		const unsigned = cleaned.replace(/-/g, '');
-		const [integerPart = '', ...fractionParts] = unsigned.split('.');
-
-		if (unsigned.includes('.')) {
-			return `${hasNegative ? '-' : ''}${integerPart}.${fractionParts.join('')}`;
-		}
-
-		return `${hasNegative ? '-' : ''}${integerPart}`;
 	}
 
 	function formatCreditCard(input: string): string {

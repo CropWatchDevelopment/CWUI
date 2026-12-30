@@ -75,8 +75,70 @@ const ja: Required<DliCardLabels> = {
 		'日照時間は仮定です（ロケーションの緯度・経度が未設定）。緯度・経度を設定すると、実際の日の出・日の入りで計算します。'
 };
 
+const es: Required<DliCardLabels> = {
+	title: 'DLI de hoy',
+	statusVeryLow: 'Muy bajo',
+	statusSlightlyLow: 'Algo bajo',
+	statusLow: 'Bajo',
+	statusGood: 'Bueno',
+	statusHigh: 'Alto',
+	statusVeryHigh: 'Muy alto',
+	statusPrefix: 'Estado:',
+	historyTitle: 'Historial diario',
+	historyListLabel: 'Historial diario de DLI',
+	historyCount: (days) => `${days} días`,
+	targetForCrop: (cropName, range) => `Objetivo para ${cropName}: ${range}`,
+	target: (range) => `Objetivo: ${range}`,
+	targetExpected: (target, expected) => `${target} · a esta hora se esperan ${expected}`,
+	valueAriaLabel: (value, unit, targetText, status) => `DLI de hoy: ${value} ${unit}. ${targetText}. Estado: ${status}.`,
+	barAriaLabel: (scaleMax, value, unit, range, status) => `Barra de rango de DLI de 0 a ${scaleMax} ${unit}. Valor actual: ${value} ${unit}. Rango objetivo: ${range}. Estado: ${status}.`,
+	outlookNeeded: 'Aún falta',
+	outlookRoom: 'Margen restante',
+	outlookOver: 'Sobre el objetivo',
+	outlookBehind: 'No alcanzará',
+	outlookOnTrack: 'Va bien',
+	outlookReached: 'Objetivo alcanzado',
+	outlookAbove: 'Objetivo superado',
+	outlookLightLeftUntil: (share, time) => `Queda ${share} de la luz · puesta del sol ${time}`,
+	outlookLightLeftUntilAssumed: (share, time) => `Queda ${share} de la luz · fin del día estimado ${time}`,
+	outlookLightLeft: (share) => `Queda ${share} de la luz`,
+	outlookPace: (value, unit) => `Al ritmo de hoy ≈ ${value} ${unit}`,
+	outlookAssumedHint: 'Las horas de luz son estimadas: la ubicación no tiene coordenadas. Configure su latitud y longitud para usar la salida y la puesta del sol reales.'
+};
+
+const vi: Required<DliCardLabels> = {
+	title: 'DLI hôm nay',
+	statusVeryLow: 'Rất thấp',
+	statusSlightlyLow: 'Hơi thấp',
+	statusLow: 'Thấp',
+	statusGood: 'Tốt',
+	statusHigh: 'Cao',
+	statusVeryHigh: 'Rất cao',
+	statusPrefix: 'Trạng thái:',
+	historyTitle: 'Lịch sử theo ngày',
+	historyListLabel: 'Lịch sử DLI theo ngày',
+	historyCount: (days) => `${days} ngày`,
+	targetForCrop: (cropName, range) => `Mục tiêu cho ${cropName}: ${range}`,
+	target: (range) => `Mục tiêu: ${range}`,
+	targetExpected: (target, expected) => `${target} · dự kiến đến lúc này ${expected}`,
+	valueAriaLabel: (value, unit, targetText, status) => `DLI hôm nay ${value} ${unit}. ${targetText}. Trạng thái: ${status}.`,
+	barAriaLabel: (scaleMax, value, unit, range, status) => `Thanh phạm vi DLI từ 0 đến ${scaleMax} ${unit}. Giá trị hiện tại ${value} ${unit}. Phạm vi mục tiêu ${range}. Trạng thái: ${status}.`,
+	outlookNeeded: 'Còn thiếu',
+	outlookRoom: 'Còn dư',
+	outlookOver: 'Vượt mục tiêu',
+	outlookBehind: 'Sẽ không đủ',
+	outlookOnTrack: 'Đúng tiến độ',
+	outlookReached: 'Đã đạt mục tiêu',
+	outlookAbove: 'Trên mục tiêu',
+	outlookLightLeftUntil: (share, time) => `Còn ${share} ánh sáng · mặt trời lặn ${time}`,
+	outlookLightLeftUntilAssumed: (share, time) => `Còn ${share} ánh sáng · giả định hết ngày lúc ${time}`,
+	outlookLightLeft: (share) => `Còn ${share} ánh sáng`,
+	outlookPace: (value, unit) => `Với tốc độ hôm nay ≈ ${value} ${unit}`,
+	outlookAssumedHint: 'Thời gian chiếu sáng là giả định vì địa điểm chưa có tọa độ. Hãy đặt vĩ độ và kinh độ để dùng giờ mặt trời mọc và lặn thực tế.'
+};
+
 /** Every language the DLI card has text for. */
-export const DLI_CARD_TEXT: CwText<Required<DliCardLabels>> = { en, ja };
+export const DLI_CARD_TEXT: CwText<Required<DliCardLabels>> = { en, ja, es, vi };
 
 /** The DLI card's text for a locale ("ja-JP" → Japanese), English when there is none. */
 export function cwDliCardText(locale?: string | null): Required<DliCardLabels> {

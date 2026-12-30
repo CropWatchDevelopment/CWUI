@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import { onDestroy, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import CwDataIcon from './CwDataIcon.svelte';
@@ -164,6 +165,8 @@
 		class: className = ''
 	}: Props = $props();
 
+	const cwLocale = useCwLocale();
+
 	const l = $derived({
 		error: 'SENSOR ERROR',
 		details: 'Details',
@@ -298,7 +301,7 @@
 	}
 
 	function formatReading(value: number | null | undefined): string {
-		return value == null ? l.noValue : formatCwSensorValue(value);
+		return value == null ? l.noValue : formatCwSensorValue(value, cwLocale());
 	}
 
 	function slotStatusClass(devStatus?: string): string {

@@ -41,6 +41,8 @@ export { default as CwWindCompass } from './components/CwWindCompass.svelte';
 export { default as CwDateTimeRangePicker } from './components/CwDateTimeRangePicker.svelte';
 export { default as CwThemePicker } from './components/CwThemePicker.svelte';
 export { default as CwLanguageSwitcher } from './components/CwLanguageSwitcher.svelte';
+export { default as CwLanguageChoice } from './components/CwLanguageChoice.svelte';
+export { default as CwLanguageIcon } from './components/CwLanguageIcon.svelte';
 export { default as CwListBox } from './components/CwListBox.svelte';
 export { default as CwProfileMenu } from './components/CwProfileMenu.svelte';
 export { default as CwSeparator } from './components/CwSeparator.svelte';
@@ -119,6 +121,9 @@ export type { MetricColor } from './utils/metricColors.js';
 // ── Built-in component text (English, Japanese; English fallback) ─
 export { CW_LANGUAGES, CW_DEFAULT_LANGUAGE, cwLanguageFor, cwTextFor } from './i18n/cwLanguage.js';
 export type { CwLanguage, CwText } from './i18n/cwLanguage.js';
+export { setCwLocale, useCwLocale } from './i18n/cwLocaleContext.js';
+export { cwLanguageText } from './components/cwLanguageText.js';
+export type { CwLanguageSwitcherLabels } from './components/cwLanguageText.js';
 export { cwCompareText, COMPARE_TEXT } from './components/cwCompareText.js';
 export type { CwCompareLabels } from './components/cwCompareText.js';
 export { cwCompareDifference } from './components/cwCompare.js';

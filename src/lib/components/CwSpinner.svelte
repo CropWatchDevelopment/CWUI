@@ -5,6 +5,8 @@
 </script>
 
 <script lang="ts">
+	import { cwCommonText } from './cwCommonText.js';
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	interface Props {
 		size?: CwSpinnerSize;
 		showLabel?: boolean;
@@ -15,9 +17,11 @@
 	let {
 		size = 'md',
 		showLabel = false,
-		label = 'Loading…',
+		label,
 		class: className = ''
 	}: Props = $props();
+
+	const cwLocale = useCwLocale();
 </script>
 
 <span
@@ -30,7 +34,7 @@
 		<path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
 	</svg>
 	{#if showLabel}
-		<span class="cw-spinner__label">{label}</span>
+		<span class="cw-spinner__label">{label ?? cwCommonText(cwLocale()).loading}</span>
 	{/if}
 </span>
 

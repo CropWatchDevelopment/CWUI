@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { cwCommonText } from './cwCommonText.js';
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import type { CwToastItem } from '../types/index.js';
 
 	interface Props {
@@ -12,9 +14,11 @@
 	let {
 		item,
 		ondismiss,
-		dismissLabel = 'Dismiss notification',
+		dismissLabel,
 		class: className = ''
 	}: Props = $props();
+
+	const cwLocale = useCwLocale();
 
 	// Auto-dismiss timer that pauses while the toast is hovered or focused,
 	// so people have time to read it or reach the dismiss button (WCAG 2.2.1).
@@ -70,7 +74,7 @@
 			type="button"
 			class="cw-toast__close"
 			onclick={() => ondismiss(item.id)}
-			aria-label={dismissLabel}
+			aria-label={dismissLabel ?? cwCommonText(cwLocale()).dismissToast}
 		>
 			<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
 				<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />

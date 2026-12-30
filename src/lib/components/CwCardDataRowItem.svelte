@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useCwLocale } from '../i18n/cwLocaleContext.js';
 	import { onDestroy } from 'svelte';
 	import type { CwAlarmApi, CwCardDataRowItemData } from '../types/index.js';
 	import CwDuration from './CwDuration.svelte';
@@ -69,11 +70,13 @@
 		emptyValueLabel = 'N/A'
 	}: Props = $props();
 
+	const cwLocale = useCwLocale();
+
 	const displayValue = $derived(
 		value == null || value === ''
 			? emptyValueLabel
 			: typeof value === 'number'
-				? formatCwNumber(value, { empty: emptyValueLabel })
+				? formatCwNumber(value, { empty: emptyValueLabel, locale: cwLocale() })
 				: value
 	);
 
