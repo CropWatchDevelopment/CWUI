@@ -157,6 +157,92 @@ describe('CwTabs', () => {
 		expect(document.querySelectorAll('.cw-tabs__icon[aria-hidden="true"]')).toHaveLength(2);
 	});
 
+	it.each([
+		['tabs', undefined],
+		['links', '/admin']
+	])('draws the badge of a tab after its label (%s)', (_, href) => {
+		show({
+			tabs: [
+				{ id: 'alerts', label: 'Alerts', icon: snippet('★'), badge: snippet('3'), href },
+				{ id: 'none', label: 'None', href }
+			]
+		});
+
+		expect(tab('alerts').textContent?.replace(/\s+/g, ' ').trim()).toBe('★ Alerts 3');
+		// Part of what screen readers hear, unlike the icon.
+		expect(tab('alerts').querySelector('.cw-tabs__badge')?.closest('[aria-hidden]')).toBeNull();
+		expect(document.querySelectorAll('.cw-tabs__badge')).toHaveLength(1);
+	});
+
+	describe('with disabled tabs', () => {
+		const disable = (...ids: string[]) =>
+			tabs.map((each) => ({ ...each, disabled: ids.includes(each.id) }));
+
+		it('does not open a disabled tab that is clicked', () => {
+			const onchange = vi.fn();
+			show({ tabs: disable('chart'), onchange });
+
+			expect(tab('chart').matches(':disabled')).toBe(true);
+			expect(tab('table').matches(':disabled')).toBe(false);
+			tab('chart').click();
+			tab('chart').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			flushSync();
+
+			expect(openTabs()).toEqual(['readings-table']);
+			expect(onchange).not.toHaveBeenCalled();
+		});
+
+		it.each([
+			['ArrowRight', 'chart', 'table', 'notes'],
+			['ArrowLeft', 'chart', 'notes', 'table'],
+			['ArrowRight', 'notes', 'chart', 'table'],
+			['Home', 'table', 'notes', 'chart'],
+			['End', 'notes', 'table', 'chart']
+		])('%s passes over the disabled tab %s, from %s to %s', (key, disabled, from, to) => {
+			show({ tabs: disable(disabled), value: from });
+
+			press(from, { key });
+
+			expect(openTabs()).toEqual([`readings-${to}`]);
+			expect(document.activeElement).toBe(tab(to));
+		});
+
+		it('opens the first enabled tab when the one named by `value` is disabled', () => {
+			const onchange = vi.fn();
+			show({ tabs: disable('table', 'notes'), value: 'notes', onchange });
+
+			expect(openTabs()).toEqual(['readings-chart']);
+			expect(panel()?.textContent).toBe('The chart');
+			expect(onchange).not.toHaveBeenCalled();
+		});
+
+		it('opens none when all are disabled', () => {
+			show({ tabs: disable('table', 'chart', 'notes') });
+
+			expect(openTabs()).toEqual([]);
+			expect(panel()).toBeNull();
+		});
+
+		it('takes the address off a disabled link and keeps the open page marked', () => {
+			show({
+				tabs: [
+					{ id: 'billing', label: 'Billing', href: '/admin/billing' },
+					{ id: 'audit', label: 'Audit', href: '/admin/audit', disabled: true }
+				],
+				value: 'audit',
+				children: snippet('The audit log')
+			});
+
+			expect(tab('billing').getAttribute('href')).toBe('/admin/billing');
+			expect(tab('billing').hasAttribute('role')).toBe(false);
+			expect(tab('audit').hasAttribute('href')).toBe(false);
+			expect(tab('audit').getAttribute('role')).toBe('link');
+			expect(tab('audit').getAttribute('aria-disabled')).toBe('true');
+			expect(tab('audit').getAttribute('aria-current')).toBe('page');
+			expect(panel()?.textContent).toBe('The audit log');
+		});
+	});
+
 	it('makes tabs with an address links, with the open page below', () => {
 		const pages = ['billing', 'audit'].map((id) => ({ id, label: id, href: `/admin/${id}` }));
 		show({ tabs: pages, value: 'audit', children: snippet('The audit log') });

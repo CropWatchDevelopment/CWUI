@@ -2318,14 +2318,24 @@ export const demoRouteDocs: Record<string, DemoRouteDocs> = {
 					'`icon` is optional: the URL of a one-colour SVG, which takes the colour of the text, or a snippet. Screen readers skip it.'
 			},
 			{
+				title: 'Put a badge after the label',
+				description:
+					'`badge` is a snippet: a number, a `CwChip` or another small mark. Screen readers read it with the label ("Alerts 3"). Put nothing to click in it.'
+			},
+			{
+				title: 'Disable a tab',
+				description:
+					'`disabled: true` keeps the tab in the row, but the mouse and the keyboard cannot open it. When the tab named by `value` is disabled, the first enabled tab is shown and `value` does not change. A link that is the open page stays marked.'
+			},
+			{
 				title: 'Name the tabs',
 				description: '`label` is what screen readers call the row of tabs ("Admin").'
 			}
 		],
 		apiRows: [
-			{ name: 'tabs', type: 'CwTabItem[]', description: 'The tabs, in order: `id`, `label`, an optional `icon`, and `content` or `href`.', required: true },
+			{ name: 'tabs', type: 'CwTabItem[]', description: 'The tabs, in order: `id`, `label`, optional `icon`, `badge` and `disabled`, and `content` or `href`.', required: true },
 			{ name: 'label', type: 'string', description: 'Name of the row of tabs for screen readers.', required: true },
-			{ name: 'value', type: 'string', description: 'Id of the open tab. Bindable. Without it the first tab opens; links then mark none.' },
+			{ name: 'value', type: 'string', description: 'Id of the open tab. Bindable. Without it the first enabled tab opens; links then mark none.' },
 			{ name: 'onchange', type: '(value: string) => void', description: 'Called with the id of the tab that was opened. Not called for links.' },
 			{ name: 'children', type: 'Snippet', description: 'Shown when the open tab has no `content` of its own, such as the open page under links.' },
 			{ name: 'variant', type: "'underline' | 'pill'", description: '`pill` is for tabs inside a tab.', defaultValue: "'underline'" },

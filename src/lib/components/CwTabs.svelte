@@ -17,6 +17,16 @@
 
 	When every tab is a page with its own address, give the tabs an `href` and put
 	the open page inside `<CwTabs>`. In SvelteKit that is a layout's `children`.
+
+	`disabled: true` on a tab keeps it in the row but it cannot be opened. `badge`
+	is a snippet to the right of the label, for a number or a `CwChip`:
+
+	```svelte
+	{#snippet alertCount()}<CwChip label="3" tone="danger" size="sm" />{/snippet}
+
+	{ id: 'alerts', label: 'Alerts', content: alerts, badge: alertCount }
+	{ id: 'export', label: 'Export', content: exports, disabled: true }
+	```
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -28,6 +38,17 @@
 		label: string;
 		/** Before the label: the URL of a one-colour SVG, drawn in the tab's text colour, or a snippet. */
 		icon?: string | Snippet;
+		/**
+		 * After the label: a number, a `CwChip` or another small mark. Screen readers read it
+		 * with the label. Nothing to click inside: the tab is already a button or a link.
+		 */
+		badge?: Snippet;
+		/**
+		 * Shows the tab but keeps it from being opened; the arrow keys pass over it. When the tab
+		 * named by `value` is disabled, the first enabled tab is shown and `value` stays as it is.
+		 * A link that is the open page stays marked as such.
+		 */
+		disabled?: boolean;
 		/** What is shown while the tab is open. */
 		content?: Snippet;
 		/** The address of the tab's page, which makes the tab a link. For all tabs or for none. */
@@ -46,7 +67,7 @@
 		tabs: CwTabItem<T>[];
 		/** Name of the row of tabs for screen readers ("Readings"). */
 		label: string;
-		/** Id of the open tab. Bindable. Without it the first tab opens; links then mark none. */
+		/** Id of the open tab. Bindable. Without it the first enabled tab opens; links then mark none. */
 		value?: T;
 		/** Called with the id of the tab that was opened. Not called for links. */
 		onchange?: (value: T) => void;
@@ -71,23 +92,30 @@
 	const uid = $props.id();
 	const tabsId = $derived(id ?? `cw-tabs-${uid}`);
 	const links = $derived(tabs.some((tab) => tab.href !== undefined));
-	const open = $derived(tabs.find((tab) => tab.id === value) ?? (links ? undefined : tabs[0]));
+	const enabled = $derived(tabs.filter((tab) => !tab.disabled));
+	// Links only mark the page that is open, and that page is open whether or not its tab is disabled.
+	const open = $derived(
+		links
+			? tabs.find((tab) => tab.id === value)
+			: (enabled.find((tab) => tab.id === value) ?? enabled[0])
+	);
 	const content = $derived(open?.content ?? children);
 
 	function show(tab: CwTabItem<T>) {
-		if (tab.id === open?.id) return;
+		if (tab.disabled || tab.id === open?.id) return;
 		value = tab.id;
 		onchange?.(tab.id);
 	}
 
-	function handleKeydown(event: KeyboardEvent, position: number) {
+	function handleKeydown(event: KeyboardEvent, tab: CwTabItem<T>) {
 		// Alt and the arrow keys are the browser's back and forward.
 		if (event.altKey || event.ctrlKey || event.metaKey) return;
-		const next = cwTabAfterKey(event.key, position, tabs.length);
+		const position = enabled.findIndex((each) => each.id === tab.id);
+		const next = cwTabAfterKey(event.key, position, enabled.length);
 		if (next === undefined) return;
 		event.preventDefault();
-		show(tabs[next]);
-		document.getElementById(`${tabsId}-${tabs[next].id}`)?.focus();
+		show(enabled[next]);
+		document.getElementById(`${tabsId}-${enabled[next].id}`)?.focus();
 	}
 
 	/** When a tab opens, and when sizes change: a phone is turned or the font arrives. */
@@ -115,6 +143,9 @@
 		></span>
 	{/if}
 	{tab.label}
+	{#if tab.badge}
+		<span class="cw-tabs__badge">{@render tab.badge()}</span>
+	{/if}
 {/snippet}
 
 <div {id} class="cw-tabs {className}">
@@ -129,7 +160,10 @@
 					id={`${tabsId}-${tab.id}`}
 					class="cw-tabs__tab"
 					class:cw-tabs__tab--open={tab.id === open?.id}
-					href={tab.href}
+					class:cw-tabs__tab--disabled={tab.disabled}
+					href={tab.disabled ? undefined : tab.href}
+					role={tab.disabled ? 'link' : undefined}
+					aria-disabled={tab.disabled || undefined}
 					aria-current={tab.id === open?.id ? 'page' : undefined}
 				>
 					{@render face(tab)}
@@ -146,18 +180,20 @@
 			aria-label={label}
 			{@attach keepOpenTabInSight}
 		>
-			{#each tabs as tab, position (tab.id)}
+			{#each tabs as tab (tab.id)}
 				<button
 					type="button"
 					id={`${tabsId}-${tab.id}`}
 					class="cw-tabs__tab"
 					class:cw-tabs__tab--open={tab.id === open?.id}
+					class:cw-tabs__tab--disabled={tab.disabled}
+					disabled={tab.disabled}
 					role="tab"
 					aria-selected={tab.id === open?.id}
 					aria-controls={content && tab.id === open?.id ? `${tabsId}-${tab.id}-panel` : undefined}
 					tabindex={tab.id === open?.id ? 0 : -1}
 					onclick={() => show(tab)}
-					onkeydown={(event) => handleKeydown(event, position)}
+					onkeydown={(event) => handleKeydown(event, tab)}
 				>
 					{@render face(tab)}
 				</button>
@@ -165,10 +201,10 @@
 		</div>
 		{#if content}
 			<div
-				id={`${tabsId}-${open?.id}-panel`}
+				id={open ? `${tabsId}-${open.id}-panel` : undefined}
 				class="cw-tabs__panel"
 				role="tabpanel"
-				aria-labelledby={`${tabsId}-${open?.id}`}
+				aria-labelledby={open ? `${tabsId}-${open.id}` : undefined}
 				tabindex="0"
 			>
 				{@render content()}
@@ -241,6 +277,11 @@
 		.cw-tabs__row--pill > .cw-tabs__tab:hover {
 			background-color: var(--cw-bg-elevated);
 		}
+
+		.cw-tabs__row > .cw-tabs__tab--disabled:hover {
+			background-color: transparent;
+			box-shadow: none;
+		}
 	}
 
 	.cw-tabs__row > .cw-tabs__tab--open {
@@ -255,6 +296,20 @@
 	.cw-tabs__row--pill > .cw-tabs__tab--open,
 	.cw-tabs__row--pill > .cw-tabs__tab--open:hover {
 		background-color: var(--cw-bg-muted);
+	}
+
+	.cw-tabs__row > .cw-tabs__tab--disabled,
+	.cw-tabs__row > .cw-tabs__tab--disabled:hover {
+		color: var(--cw-text-secondary);
+		cursor: not-allowed;
+		opacity: var(--cw-opacity-disabled);
+	}
+
+	.cw-tabs__badge {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.cw-tabs__icon {
@@ -285,6 +340,11 @@
 			color: HighlightText;
 			background-color: Highlight;
 			box-shadow: none;
+		}
+
+		.cw-tabs__row > .cw-tabs__tab--disabled:not(.cw-tabs__tab--open) {
+			color: GrayText;
+			opacity: 1;
 		}
 
 		.cw-tabs__icon--image {
