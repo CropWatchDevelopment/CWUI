@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { CwCard, CwTabs } from '$lib/index.js';
+	import { CwCard, CwChip, CwSwitch, CwTabs } from '$lib/index.js';
 	import DemoCodeExample from '../_components/DemoCodeExample.svelte';
 
 	let open = $state('readings');
+	let openBadge = $state('readings');
+	let alertsDisabled = $state(false);
 
 	// One-colour icons as data URLs; the tabs draw them in the colour of their text.
 	const iconUrl = (path: string) =>
@@ -40,6 +42,17 @@
 \t\t{ id: 'readings', label: 'Readings', content: readings },
 \t\t{ id: 'alerts', label: 'Alerts', content: alerts },
 \t\t{ id: 'settings', label: 'Settings', content: settings }
+\t]}
+/>`;
+
+	const badgeExample = `{#snippet alertCount()}<CwChip label="3" tone="danger" size="sm" />{/snippet}
+
+<CwTabs
+\tlabel="Sensor"
+\ttabs={[
+\t\t{ id: 'readings', label: 'Readings', content: readings },
+\t\t{ id: 'alerts', label: 'Alerts', content: alerts, badge: alertCount, disabled: false },
+\t\t{ id: 'export', label: 'Export', content: exports, disabled: true }
 \t]}
 />`;
 
@@ -86,6 +99,13 @@
 	</CwCard>
 {/snippet}
 
+{#snippet exports()}
+	<CwCard title="Export"><p>Download the readings as a CSV file.</p></CwCard>
+{/snippet}
+
+{#snippet alertCount()}<CwChip label="3" tone="danger" size="sm" />{/snippet}
+{#snippet exportCount()}12{/snippet}
+
 {#snippet name()}<p>Greenhouse 2, north side.</p>{/snippet}
 {#snippet interval()}<p>One reading every 10 minutes.</p>{/snippet}
 
@@ -112,6 +132,35 @@
 	/>
 	<p class="demo-event" aria-live="polite">Bound value: {open}</p>
 	<DemoCodeExample code={snippetExample} title="Tabs with snippets" />
+</section>
+
+<section class="demo-section">
+	<h3>Badges and disabled tabs</h3>
+	<p class="demo-hint">
+		<code>badge</code> is a snippet to the right of the label, here a <code>CwChip</code> and a plain
+		number. A tab with <code>disabled: true</code> stays in the row, but it cannot be opened and the
+		arrow keys pass over it. When the open tab is disabled, the first enabled tab is shown.
+	</p>
+	<div class="demo-hint">
+		<CwSwitch label="Disable Alerts" bind:checked={alertsDisabled} />
+	</div>
+	<CwTabs
+		label="Sensor with badges"
+		tabs={[
+			{ id: 'readings', label: 'Readings', content: readings },
+			{
+				id: 'alerts',
+				label: 'Alerts',
+				content: alerts,
+				badge: alertCount,
+				disabled: alertsDisabled
+			},
+			{ id: 'export', label: 'Export', content: exports, badge: exportCount, disabled: true }
+		]}
+		bind:value={openBadge}
+	/>
+	<p class="demo-event" aria-live="polite">Bound value: {openBadge}</p>
+	<DemoCodeExample code={badgeExample} title="A badge and a disabled tab" />
 </section>
 
 <section class="demo-section">
